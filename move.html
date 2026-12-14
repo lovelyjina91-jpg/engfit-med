@@ -51,7 +51,7 @@ video{display:none}
     <button class="gb" data-g="dodge">⭐ 별 모으기 피하기<small>몸을 옮겨 돌은 피하고 별은 모으기</small></button>
     <button class="gb" data-g="cool">🧘 마무리 스트레칭<small>천천히 숨 쉬며 정리</small></button>
   </div>
-  <div class="row"><span>카메라</span><select id="camSel"></select><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리 켜짐</button></div>
+  <div class="row"><span>카메라</span><select id="camSel"></select><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리 켜짐</button><button id="bMir">↔ 좌우 반전</button></div>
   <div id="status">카메라를 켜는 중…</div>
 </div>
 <script type="module">
@@ -60,6 +60,7 @@ const $ = s => document.querySelector(s);
 const cv = $('#cv'), cx = cv.getContext('2d'), vid = $('#vid');
 const DEMO = new URLSearchParams(location.search).has('demo');
 let soundOn = true, cur = null;
+let MIR = (()=>{ try{ return localStorage.getItem('mvMirror')==='1'; }catch(e){ return false; } })();
 function play(k){ if(!soundOn) return null; try{ if(cur){cur.pause();} cur = new Audio('audio/ko/'+AUD[k]+'.mp3'); cur.play().catch(()=>{}); return cur; }catch(e){ return null; } }
 function audDur(k){ return new Promise(r=>{ const a = play(k); if(!a){ setTimeout(r,1500); return;} a.onended=()=>r(); a.onerror=()=>r(); setTimeout(r,9000); }); }
 const COLORS = ['#f4a100','#4fd1c5','#ff6b9a','#8fa8ff'];
@@ -95,7 +96,7 @@ let VW=1280, VH=720, S=1, OX=0, OY=0;
 function layout(){ cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   VW = vid.videoWidth||1280; VH = vid.videoHeight||720; S = Math.max(innerWidth/VW, innerHeight/VH); OX = (innerWidth-VW*S)/2; OY = (innerHeight-VH*S)/2; }
 addEventListener('resize', layout);
-const P = (l) => ({ x: OX + (1-l.x)*VW*S, y: OY + l.y*VH*S, v: l.visibility ?? 1 });
+const P = (l) => ({ x: OX + (MIR ? (1-l.x) : l.x)*VW*S, y: OY + l.y*VH*S, v: l.visibility ?? 1 });
 function detect(now){
   if(DEMO){ poses = demoPoses(now); return; }
   if(!landmarker || vid.readyState < 2) { poses = []; return; }
@@ -127,7 +128,7 @@ function poseOK(p, kind){
   const w = sw(p), sh = mid(p[11],p[12]), wm = mid(p[15],p[16]);
   const up = p[15].y < p[0].y - .35*w && p[16].y < p[0].y - .35*w;
   if(kind==='up') return up;
-  if(kind==='right') return up && (wm.x - sh.x) > .55*w;   // 거울 화면: 학생 오른쪽 = 화면 오른쪽
+  if(kind==='right') return up && (wm.x - sh.x) > .55*w;
   if(kind==='left') return up && (wm.x - sh.x) < -.55*w;
   if(kind==='plane') return Math.abs(p[15].y-sh.y) < .7*w && Math.abs(p[16].y-sh.y) < .7*w && Math.abs(p[15].x-p[16].x) > 2.4*w;
   if(kind==='hands') return up && dist(p[15],p[16]) < .7*w;
@@ -138,7 +139,7 @@ function poseOK(p, kind){
 const BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26]];
 function drawCam(alpha){
   cx.fillStyle = '#0f1730'; cx.fillRect(0,0,innerWidth,innerHeight);
-  if(vid.readyState>=2 && !DEMO){ cx.save(); cx.globalAlpha = alpha; cx.translate(innerWidth,0); cx.scale(-1,1); cx.drawImage(vid, innerWidth-OX-VW*S, OY, VW*S, VH*S); cx.restore(); }
+  if(vid.readyState>=2 && !DEMO){ cx.save(); cx.globalAlpha = alpha; if(MIR){ cx.translate(innerWidth,0); cx.scale(-1,1); cx.drawImage(vid, innerWidth-OX-VW*S, OY, VW*S, VH*S); } else cx.drawImage(vid, OX, OY, VW*S, VH*S); cx.restore(); }
   else { const g = cx.createLinearGradient(0,0,0,innerHeight); g.addColorStop(0,'#203063'); g.addColorStop(1,'#0f1730'); cx.fillStyle=g; cx.fillRect(0,0,innerWidth,innerHeight); }
 }
 function drawBodies(){
@@ -247,6 +248,7 @@ document.querySelectorAll('.gb').forEach(b=>b.onclick=()=>{ unlock(); mode='sing
 $('#bSkip').onclick = () => nextStep();
 $('#bMenu').onclick = () => toMenu();
 $('#bFull').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{}); };
+$('#bMir').onclick = () => { MIR=!MIR; try{ localStorage.setItem('mvMirror', MIR?'1':'0'); }catch(e){} };
 $('#bSound').onclick = e => { soundOn=!soundOn; e.target.textContent = soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐'; };
 // 효과음 (짧은 삑)
 let AC=null; function unlock(){ try{ AC = AC || new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(e){} }
