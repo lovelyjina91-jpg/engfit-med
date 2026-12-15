@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai"><meta name="googlebot" content="noindex, nofollow"><script src="/engfit-med/gate.js?v=1"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지아 리딩 레벨 확인 · 영핏영어</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --navy: #1e2b55; --navy-2: #2c3b6e; --orange: #f4a100; --orange-soft: #fff4dc;
+    --bg: #f3f5fa; --card: #fff; --line: #e1e5ef; --ink: #1d2433; --muted: #5d6680;
+    --ok: #1f8a5b; --ok-soft: #e6f5ee; --bad: #d1453b; --bad-soft: #fdecea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--ink);
+         min-height: 100vh; display: flex; justify-content: center; padding: 0 0 32px; -webkit-font-smoothing: antialiased; }
+  .wrap { width: 100%; max-width: 540px; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+  /* 상단 브랜드 바 */
+  .brandbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
+  .brandbar img { height: 34px; display: block; }
+  .brandbar .who { font-size: .82rem; color: var(--muted); font-weight: 600; }
+
+  .card { background: var(--card); border-radius: 18px; padding: 26px 22px; margin: 0 14px 14px; box-shadow: 0 1px 3px rgba(30,43,85,.06), 0 6px 20px rgba(30,43,85,.05); }
+  .eyebrow { font-size: .74rem; font-weight: 800; letter-spacing: .14em; color: var(--orange); margin-bottom: 6px; }
+  h1 { font-size: 1.5rem; font-weight: 800; color: var(--navy); line-height: 1.3; }
+  .sub { font-size: .9rem; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 20px; }
+  .chip { font-size: .8rem; font-weight: 600; color: var(--navy); background: #eef1f8; border-radius: 999px; padding: 5px 11px; }
+
+  label.field { display: block; font-size: .82rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  input[type=text] { width: 100%; padding: 14px; font-size: 1.05rem; font-family: inherit; border: 1.5px solid var(--line); border-radius: 12px; background: #fafbfd; }
+  input[type=text]:focus { border-color: var(--navy); outline: none; background: #fff; }
+
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 15px; font-size: 1.05rem; font-weight: 800; color: #fff; background: var(--navy);
+         border: none; border-radius: 12px; cursor: pointer; transition: background .15s, transform .05s; }
+  .btn:hover:not(:disabled) { background: var(--navy-2); }
+  .btn:active:not(:disabled) { transform: scale(.99); }
+  .btn:disabled { background: #c3c9d8; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1.5px solid var(--line); }
+  .btn.ghost:hover { background: #f6f7fb; }
+  .btn.accent { background: var(--orange); color: var(--navy); }
+  .btn.accent:hover { background: #ffb21f; }
+
+  /* 이어풀기 안내 */
+  .resume { background: var(--orange-soft); border: 1.5px solid #f6d58a; border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .resume b { color: var(--navy); }
+  .resume p { font-size: .92rem; line-height: 1.5; }
+  .resume .row { display: flex; gap: 8px; margin-top: 12px; }
+  .resume .row .btn { margin-top: 0; padding: 12px; font-size: .95rem; }
+
+  /* 문제 화면 */
+  .qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .back { flex: none; border: none; background: #eef1f8; color: var(--navy); font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .back:hover { background: #e2e7f3; }
+  .back:disabled { visibility: hidden; }
+  .bar { flex: 1; height: 8px; background: #e7eaf2; border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--orange), #ffc44d); border-radius: 99px; transition: width .35s ease; }
+  .count { flex: none; font-size: .85rem; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+  .qno { display: inline-block; font-size: .78rem; font-weight: 800; color: #fff; background: var(--navy); border-radius: 6px; padding: 3px 8px; margin-bottom: 10px; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 700; color: var(--muted); margin-left: 6px; }
+  .inst { font-size: .92rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
+  .qtext { font-size: 1.22rem; line-height: 1.65; font-weight: 700; color: var(--ink); margin-bottom: 20px; word-break: keep-all; }
+  .qtext.en { letter-spacing: -.005em; }
+  .blank { display: inline-block; min-width: 4.2em; border-bottom: 2.5px solid var(--orange); margin: 0 2px; transform: translateY(-3px); }
+
+  .choice { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 15px; margin-bottom: 10px; font-size: 1.05rem;
+            font-weight: 600; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer;
+            transition: border-color .12s, background .12s, transform .05s; }
+  .choice:hover { border-color: #b9c2da; background: #f8f9fc; }
+  .choice:active { transform: scale(.99); }
+  .choice .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; font-weight: 800; color: var(--navy); background: #eef1f8; }
+  .choice.picked { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .choice.picked .num { background: var(--orange); color: var(--navy); }
+  .hint { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 6px; min-height: 1.2em; }
+  .savedmark { font-size: .78rem; color: var(--ok); font-weight: 600; text-align: center; margin-top: 4px; min-height: 1.1em; transition: opacity .3s; }
+
+  /* 결과 화면 */
+  .score-wrap { text-align: center; padding: 6px 0 4px; }
+  .ring { width: 148px; height: 148px; margin: 14px auto 10px; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-items: center; }
+  .ring .val b { font-size: 2.3rem; font-weight: 900; color: var(--navy); line-height: 1; }
+  .ring .val span { display: block; font-size: .85rem; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .msg { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+  .msg-sub { font-size: .9rem; color: var(--muted); margin-top: 4px; }
+  #submit-status { text-align: center; font-size: .9rem; font-weight: 600; margin: 16px 0 4px; min-height: 1.2em; }
+
+  .section-title { font-size: .95rem; font-weight: 800; color: var(--navy); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .tags { display: grid; gap: 8px; }
+  .tagrow { display: grid; grid-template-columns: 6.5em 1fr 3.2em; align-items: center; gap: 10px; font-size: .88rem; }
+  .tagrow .name { font-weight: 700; color: var(--ink); }
+  .tagrow .track { height: 10px; background: #edf0f6; border-radius: 99px; overflow: hidden; }
+  .tagrow .track i { display: block; height: 100%; border-radius: 99px; background: var(--navy); }
+  .tagrow.weak .track i { background: var(--bad); }
+  .tagrow .n { text-align: right; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .seg { display: inline-flex; background: #eef1f8; border-radius: 999px; padding: 3px; }
+  .seg button { border: none; background: transparent; font-size: .8rem; font-weight: 700; color: var(--muted); padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .exp { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 15px; margin-bottom: 10px; font-size: .93rem; line-height: 1.6; }
+  .exp .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .exp .badge { font-size: .75rem; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
+  .exp.ok .badge { color: var(--ok); background: var(--ok-soft); }
+  .exp.wrong { border-color: #f3c6c1; }
+  .exp.wrong .badge { color: var(--bad); background: var(--bad-soft); }
+  .exp .q { font-weight: 700; color: var(--ink); }
+  .exp .ans { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+  .exp .ans span { font-size: .82rem; font-weight: 700; border-radius: 8px; padding: 4px 9px; }
+  .exp .ans .mine { color: var(--bad); background: var(--bad-soft); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .exp .ans .right { color: var(--ok); background: var(--ok-soft); }
+  .exp .body { color: #3a4358; }
+  .exp .body b { color: var(--navy); }
+  .empty { text-align: center; color: var(--muted); font-size: .9rem; padding: 14px 0; }
+
+  .foot { text-align: center; font-size: .75rem; color: #9aa2b6; margin-top: 18px; }
+  .foot b { color: var(--orange); }
+  .linkbtn { background: none; border: none; color: var(--muted); font-size: .82rem; text-decoration: underline; cursor: pointer; display: block; margin: 14px auto 0; }
+
+  .hidden { display: none !important; }
+  .fade-in { animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ── 인쇄용 학습지 ── */
+  #print-sheet { display: none; }
+  @media print {
+    @page { size: A4; margin: 16mm 15mm; }
+    body { background: #fff; display: block; padding: 0; }
+    .wrap { display: none; }
+    #print-sheet { display: block; font-size: 11pt; color: #000; }
+    #print-sheet header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 14px; }
+    #print-sheet header img { height: 30px; }
+    #print-sheet h2 { font-size: 15pt; color: var(--navy); }
+    #print-sheet .meta { font-size: 10pt; }
+    #print-sheet .pq { break-inside: avoid; margin-bottom: 14px; }
+    #print-sheet .pq .t { font-weight: 700; margin-bottom: 4px; }
+    #print-sheet .pq .t small { font-weight: 400; color: #444; display: block; }
+    #print-sheet .pq ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; padding-left: 1.2em; }
+    #print-sheet .key { break-before: page; }
+    #print-sheet .key h3 { font-size: 12pt; color: var(--navy); margin-bottom: 8px; }
+    #print-sheet .key p { font-size: 10pt; margin-bottom: 6px; line-height: 1.5; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brandbar">
+    <img src="data:image/png;base64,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" alt="영핏 - 영어를 핏하다">
+    <span class="who hidden" id="who"></span>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="card fade-in" id="start-card">
+    <div class="eyebrow" id="eyebrow">ENGLISH FIT QUIZ</div>
+    <h1 id="title"></h1>
+    <p class="sub" id="subtitle"></p>
+    <div class="chips" id="chips"></div>
+
+    <div class="resume hidden" id="resume-box">
+      <p><b id="resume-name"></b> 학생, <b id="resume-at"></b>를 풀던 기록이 있어요.<br>이어서 풀까요?</p>
+      <div class="row">
+        <button class="btn accent" id="resume-btn">이어서 풀기</button>
+        <button class="btn ghost" id="restart-btn">처음부터</button>
+      </div>
+    </div>
+
+    <div id="name-area">
+      <label class="field" for="name-input">이름</label>
+      <input type="text" id="name-input" placeholder="이름을 입력하세요" maxlength="20" autocomplete="off">
+      <button class="btn" id="start-btn" disabled>시작하기</button>
+    </div>
+    <button class="linkbtn" id="print-btn">종이 학습지로 인쇄하기</button>
+  </div>
+
+  <!-- 문제 화면 -->
+  <div class="card hidden" id="quiz-card">
+    <div class="qhead">
+      <button class="back" id="back-btn" aria-label="이전 문제">← 이전</button>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="qbody">
+      <span class="qno" id="qno"></span><span class="tag" id="qtag"></span>
+      <div class="inst" id="inst"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="choices" role="group"></div>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="savedmark" id="savedmark"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div id="result-area" class="hidden">
+    <div class="card fade-in">
+      <div class="score-wrap">
+        <div class="eyebrow">RESULT</div>
+        <div class="ring">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#edf0f6" stroke-width="12"/>
+            <circle id="ring-arc" cx="60" cy="60" r="52" fill="none" stroke="#f4a100" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition: stroke-dashoffset .9s ease"/></svg>
+          <div class="val"><div><b id="score-num"></b><span id="score-total"></span></div></div>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="msg-sub" id="msg-sub"></div>
+      </div>
+      <div id="submit-status"></div>
+      <button class="btn ghost" id="kakao-btn">지나티처에게 보낼 결과 복사 (백업용)</button>
+    </div>
+
+    <div class="card hidden" id="tag-card">
+      <div class="section-title">개념별 결과</div>
+      <div class="tags" id="tags"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>해설</span>
+        <span class="seg" role="tablist">
+          <button id="f-wrong" class="on">틀린 문제</button><button id="f-all">전체</button>
+        </span>
+      </div>
+      <div id="explanations"></div>
+    </div>
+    <p class="foot"><b>영</b>어를 <b>핏</b>하다 · 영핏영어 지나티처</p>
+  </div>
+
+</div>
+
+<!-- 인쇄 전용 학습지 (화면에는 안 보임) -->
+<div id="print-sheet"></div>
+
+<script>
+"use strict";
+
+/* ══════ 퀴즈 설정 (퀴즈마다 여기만 바꾸면 됨) ══════ */
+var QUIZ = {
+  id: "rlv-sja-1216",
+  title: "지아 리딩 레벨 확인",
+  subtitle: "글 3개 · 12문제 · 쉬운 글부터 어려운 글 순서",
+  minutes: 15,
+  preview: false
+};
+
+/* ══════ 결과 자동 전송 (영핏 공통 · submit-code.js 그대로) ══════ */
+var ENGFIT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz5IC3cEtaBGW10qZhrjwtjdtGugmcmYb4ZTHS4k-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
+
+async function engfitSubmit(r) {
+  var body = JSON.stringify(r);
+  try {
+    var res = await fetch(ENGFIT_SUBMIT_URL, { method: "POST", body: body });
+    var j = await res.json();
+    return j.ok === true;
+  } catch (e) {
+    try {
+      await fetch(ENGFIT_SUBMIT_URL, { method: "POST", mode: "no-cors", body: body });
+      return true;
+    } catch (e2) {
+      return false;
+    }
+  }
+}
+
+var _engfitSent = false;
+async function engfitSubmitWithStatus(r) {
+  if (_engfitSent) return;
+  _engfitSent = true;
+  var el = document.getElementById("submit-status");
+  if (el) { el.textContent = "결과 전송 중..."; el.style.color = "#888"; }
+  var ok = await engfitSubmit(r);
+  if (el) {
+    if (ok) {
+      el.textContent = "✓ 결과가 지나티처에게 자동 전송되었어요";
+      el.style.color = "#2e7d6e";
+    } else {
+      el.textContent = "전송이 안 됐어요 — 아래 [카톡 복사] 버튼으로 보내주세요!";
+      el.style.color = "#c0392b";
+    }
+  }
+  return ok;
+}
+
+/* ══════ 문제 데이터 ══════
+   q: 문제(영어 문장). 빈칸은 ______ 로 쓰면 주황 밑줄 빈칸으로 표시됨
+   inst: (선택) 한국어 지시문 — 영어 문장과 분리해서 작게 표시
+   tag: (선택) 개념 이름 — 결과 화면에 "개념별 결과"로 묶여 나옴
+   choices / answer / exp: 기존과 동일 */
+var QUESTIONS = [
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "① 약 500L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ① Ben's Garden</div>Ben lives with his grandma in a small house. Behind the house, there is a little garden. Every Saturday morning, Ben and his grandma work in the garden. Grandma digs holes, and Ben puts seeds in them. Then they water the seeds together. In May, small green leaves come up. In July, the garden is full of tomatoes, beans, and sunflowers. Ben picks the tomatoes and puts them in a basket. Grandma makes tomato soup for dinner. \"Our soup tastes better because we grew it,\" Ben says. Grandma smiles and nods.</div>What is the story mostly about?",
+  "choices": [
+   "Ben and his grandma growing food in their garden",
+   "Ben's trip to a big farm with his class",
+   "How a cook makes tomato soup at a restaurant",
+   "Ben's favorite flowers and trees in May"
+  ],
+  "answer": "Ben and his grandma growing food in their garden",
+  "exp": "글 전체가 벤과 할머니가 <b>정원에서 씨를 심고 채소를 키우는</b> 이야기예요. 수프는 마지막에 조금 나오는 부분이에요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "① 약 500L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ① Ben's Garden</div>Ben lives with his grandma in a small house. Behind the house, there is a little garden. Every Saturday morning, Ben and his grandma work in the garden. Grandma digs holes, and Ben puts seeds in them. Then they water the seeds together. In May, small green leaves come up. In July, the garden is full of tomatoes, beans, and sunflowers. Ben picks the tomatoes and puts them in a basket. Grandma makes tomato soup for dinner. \"Our soup tastes better because we grew it,\" Ben says. Grandma smiles and nods.</div>When do Ben and his grandma work in the garden?",
+  "choices": [
+   "Every Saturday morning",
+   "Every Sunday night",
+   "Only in July",
+   "After school every day"
+  ],
+  "answer": "Every Saturday morning",
+  "exp": "셋째 문장 <b>Every Saturday morning</b>, Ben and his grandma work in the garden. 에 답이 있어요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "① 약 500L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ① Ben's Garden</div>Ben lives with his grandma in a small house. Behind the house, there is a little garden. Every Saturday morning, Ben and his grandma work in the garden. Grandma digs holes, and Ben puts seeds in them. Then they water the seeds together. In May, small green leaves come up. In July, the garden is full of tomatoes, beans, and sunflowers. Ben picks the tomatoes and puts them in a basket. Grandma makes tomato soup for dinner. \"Our soup tastes better because we grew it,\" Ben says. Grandma smiles and nods.</div>What is Ben's job when they plant the seeds?",
+  "choices": [
+   "He puts the seeds in the holes.",
+   "He digs the holes.",
+   "He makes the soup.",
+   "He buys the seeds at a store."
+  ],
+  "answer": "He puts the seeds in the holes.",
+  "exp": "Grandma digs holes, and <b>Ben puts seeds in them</b>. 구멍은 할머니가 파고, 벤은 씨를 넣어요. 누가 무엇을 하는지 주어를 잘 봐요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "① 약 500L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ① Ben's Garden</div>Ben lives with his grandma in a small house. Behind the house, there is a little garden. Every Saturday morning, Ben and his grandma work in the garden. Grandma digs holes, and Ben puts seeds in them. Then they water the seeds together. In May, small green leaves come up. In July, the garden is full of tomatoes, beans, and sunflowers. Ben picks the tomatoes and puts them in a basket. Grandma makes tomato soup for dinner. \"Our soup tastes better because we grew it,\" Ben says. Grandma smiles and nods.</div>Why does Ben think the soup tastes better?",
+  "choices": [
+   "Because they grew the vegetables themselves",
+   "Because Grandma used a new pot",
+   "Because it was his birthday dinner",
+   "Because they bought it from a store"
+  ],
+  "answer": "Because they grew the vegetables themselves",
+  "exp": "벤이 \"Our soup tastes better <b>because we grew it</b>\"라고 말해요. 직접 키운 채소라서 더 맛있다는 뜻이에요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "② 약 650L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ② The Penguin Dad</div>Emperor penguins live in Antarctica, the coldest place on Earth. In winter, the mother penguin lays one egg. Then she walks a long way to the sea to find food. While she is gone, the father penguin takes care of the egg. He holds it on top of his feet and covers it with a warm fold of skin. For about two months, he stands in the wind and snow and does not eat at all. To stay warm, many fathers huddle together in a big group. They take turns standing on the outside, where it is coldest. When the chick hatches, the mother finally comes back with food in her stomach. She feeds the hungry chick, and the tired father can go to the sea to eat at last.</div>What is the main idea of the passage?",
+  "choices": [
+   "How father penguins keep their eggs safe in winter",
+   "Why emperor penguins cannot fly in the sky",
+   "How penguins catch fish deep in the sea",
+   "Where the warmest place on Earth is"
+  ],
+  "answer": "How father penguins keep their eggs safe in winter",
+  "exp": "글 대부분이 엄마가 떠난 동안 <b>아빠 펭귄이 겨울 내내 알을 지키는</b> 내용이에요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "② 약 650L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ② The Penguin Dad</div>Emperor penguins live in Antarctica, the coldest place on Earth. In winter, the mother penguin lays one egg. Then she walks a long way to the sea to find food. While she is gone, the father penguin takes care of the egg. He holds it on top of his feet and covers it with a warm fold of skin. For about two months, he stands in the wind and snow and does not eat at all. To stay warm, many fathers huddle together in a big group. They take turns standing on the outside, where it is coldest. When the chick hatches, the mother finally comes back with food in her stomach. She feeds the hungry chick, and the tired father can go to the sea to eat at last.</div>Where does the father penguin keep the egg?",
+  "choices": [
+   "On top of his feet",
+   "In a nest of small rocks",
+   "Deep under the snow",
+   "In the cold sea water"
+  ],
+  "answer": "On top of his feet",
+  "exp": "He holds it <b>on top of his feet</b> and covers it with a warm fold of skin. 발 위에 올리고 따뜻한 살로 덮어요."
+ },
+ {
+  "inst": "글에서 밑줄 친 말과 뜻이 가장 가까운 것을 고르세요.",
+  "tag": "② 약 650L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ② The Penguin Dad</div>Emperor penguins live in Antarctica, the coldest place on Earth. In winter, the mother penguin lays one egg. Then she walks a long way to the sea to find food. While she is gone, the father penguin takes care of the egg. He holds it on top of his feet and covers it with a warm fold of skin. For about two months, he stands in the wind and snow and does not eat at all. To stay warm, many fathers <u><b>huddle together</b></u> in a big group. They take turns standing on the outside, where it is coldest. When the chick hatches, the mother finally comes back with food in her stomach. She feeds the hungry chick, and the tired father can go to the sea to eat at last.</div><u>huddle together</u> means ______.",
+  "choices": [
+   "stand very close to each other",
+   "swim far away from each other",
+   "fight with each other",
+   "sleep alone in the snow"
+  ],
+  "answer": "stand very close to each other",
+  "exp": "'따뜻하게 지내려고(To stay warm)' 여럿이 큰 무리로 모인다고 했어요. <b>huddle together = 서로 꼭 붙어 모이다</b>예요."
+ },
+ {
+  "inst": "글의 내용과 맞지 않는 것을 고르세요.",
+  "tag": "② 약 650L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ② The Penguin Dad</div>Emperor penguins live in Antarctica, the coldest place on Earth. In winter, the mother penguin lays one egg. Then she walks a long way to the sea to find food. While she is gone, the father penguin takes care of the egg. He holds it on top of his feet and covers it with a warm fold of skin. For about two months, he stands in the wind and snow and does not eat at all. To stay warm, many fathers huddle together in a big group. They take turns standing on the outside, where it is coldest. When the chick hatches, the mother finally comes back with food in her stomach. She feeds the hungry chick, and the tired father can go to the sea to eat at last.</div>Which sentence is NOT true?",
+  "choices": [
+   "The father eats a lot while he holds the egg.",
+   "The mother walks to the sea to find food.",
+   "The fathers take turns standing on the outside.",
+   "The mother feeds the chick when she comes back."
+  ],
+  "answer": "The father eats a lot while he holds the egg.",
+  "exp": "글에 아빠는 약 두 달 동안 <b>does not eat at all</b>(아무것도 안 먹는다)이라고 나와요. 그래서 '많이 먹는다'는 틀린 문장이에요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "③ 약 850L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ③ Why Do We Yawn?</div>Almost everyone yawns several times a day, but scientists are still not completely sure why we do it. For a long time, people believed that yawning brought extra oxygen into the body. However, experiments showed that people did not yawn more when the air had less oxygen, so this idea is probably wrong. Today, many researchers think that yawning helps cool down the brain. When we yawn, we take in a large amount of air, and our jaw stretches widely. This may send cooler blood to the head, just as a fan cools a hot computer. Interestingly, yawning is also contagious. If you see someone yawn, or even read about yawning, you might start to yawn yourself. Some scientists believe this happens more often between friends and family members than between strangers. They suggest that catching a yawn may be connected to our ability to understand how other people feel. So the next time you yawn, think about it. Your body might be doing more than you expect.</div>What is the passage mainly about?",
+  "choices": [
+   "Scientists have different ideas about why we yawn.",
+   "Yawning is a sign that a person is sick.",
+   "Computers need fans to stay cool all day.",
+   "Friends should not yawn in front of each other."
+  ],
+  "answer": "Scientists have different ideas about why we yawn.",
+  "exp": "산소 때문이라는 생각, 뇌를 식힌다는 생각, 옮는다는 생각 등 <b>하품하는 이유에 대한 여러 생각</b>을 소개하는 글이에요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "③ 약 850L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ③ Why Do We Yawn?</div>Almost everyone yawns several times a day, but scientists are still not completely sure why we do it. For a long time, people believed that yawning brought extra oxygen into the body. However, experiments showed that people did not yawn more when the air had less oxygen, so this idea is probably wrong. Today, many researchers think that yawning helps cool down the brain. When we yawn, we take in a large amount of air, and our jaw stretches widely. This may send cooler blood to the head, just as a fan cools a hot computer. Interestingly, yawning is also contagious. If you see someone yawn, or even read about yawning, you might start to yawn yourself. Some scientists believe this happens more often between friends and family members than between strangers. They suggest that catching a yawn may be connected to our ability to understand how other people feel. So the next time you yawn, think about it. Your body might be doing more than you expect.</div>Today, what do many researchers think yawning does?",
+  "choices": [
+   "It helps cool down the brain.",
+   "It brings extra oxygen into the body.",
+   "It makes the jaw weaker.",
+   "It helps people fall asleep faster."
+  ],
+  "answer": "It helps cool down the brain.",
+  "exp": "Today, many researchers think that yawning helps <b>cool down the brain</b>. 산소 이야기는 '예전에 믿었던 생각'이에요."
+ },
+ {
+  "inst": "글에서 밑줄 친 낱말의 뜻으로 알맞은 것을 고르세요.",
+  "tag": "③ 약 850L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ③ Why Do We Yawn?</div>Almost everyone yawns several times a day, but scientists are still not completely sure why we do it. For a long time, people believed that yawning brought extra oxygen into the body. However, experiments showed that people did not yawn more when the air had less oxygen, so this idea is probably wrong. Today, many researchers think that yawning helps cool down the brain. When we yawn, we take in a large amount of air, and our jaw stretches widely. This may send cooler blood to the head, just as a fan cools a hot computer. Interestingly, yawning is also <u><b>contagious</b></u>. If you see someone yawn, or even read about yawning, you might start to yawn yourself. Some scientists believe this happens more often between friends and family members than between strangers. They suggest that catching a yawn may be connected to our ability to understand how other people feel. So the next time you yawn, think about it. Your body might be doing more than you expect.</div>In this passage, <u>contagious</u> means ______.",
+  "choices": [
+   "easily passed from one person to another",
+   "very loud and hard to stop",
+   "dangerous for your body",
+   "happening only at night"
+  ],
+  "answer": "easily passed from one person to another",
+  "exp": "바로 뒤에 '다른 사람이 하품하는 걸 보면 나도 하품하게 된다'고 설명해요. <b>contagious = 옮는, 전염되는</b>이에요. 모르는 낱말은 뒤 문장에서 힌트를 찾아요."
+ },
+ {
+  "inst": "글을 읽고 알맞은 답을 고르세요.",
+  "tag": "③ 약 850L",
+  "q": "<div style=\"font-weight:500;font-size:1rem;line-height:1.75;background:#f6f7fb;border:1.5px solid #e2e6f0;border-radius:12px;padding:14px 15px;margin-bottom:14px;color:#1e2b55\"><div style=\"font-weight:800;color:#f4a100;font-size:.85rem;margin-bottom:6px\">📖 글 ③ Why Do We Yawn?</div>Almost everyone yawns several times a day, but scientists are still not completely sure why we do it. For a long time, people believed that yawning brought extra oxygen into the body. However, experiments showed that people did not yawn more when the air had less oxygen, so this idea is probably wrong. Today, many researchers think that yawning helps cool down the brain. When we yawn, we take in a large amount of air, and our jaw stretches widely. This may send cooler blood to the head, just as a fan cools a hot computer. Interestingly, yawning is also contagious. If you see someone yawn, or even read about yawning, you might start to yawn yourself. Some scientists believe this happens more often between friends and family members than between strangers. They suggest that catching a yawn may be connected to our ability to understand how other people feel. So the next time you yawn, think about it. Your body might be doing more than you expect.</div>Why is the \"extra oxygen\" idea probably wrong?",
+  "choices": [
+   "People did not yawn more when the air had less oxygen.",
+   "Too much oxygen is bad for the brain.",
+   "People yawn only in the morning.",
+   "Fans give people more oxygen."
+  ],
+  "answer": "People did not yawn more when the air had less oxygen.",
+  "exp": "However, experiments showed that people <b>did not yawn more when the air had less oxygen</b>, so this idea is probably wrong. However(하지만) 뒤에 이유가 나와요."
+ }
+];
+
+/* ══════ 상태 ══════ */
+var CIRCLED = ["①", "②", "③", "④", "⑤", "⑥"];
+var SAVE_KEY = "engfit-progress:" + QUIZ.id;
+var SAVE_DAYS = 3;                       // 이어풀기 기록 보관 기간
+var studentName = "";
+var current = 0;
+var answers = [];                        // 문항별로 고른 보기(텍스트) — 아직 안 풀었으면 null
+var orders = [];                         // 문항별 보기 섞인 순서 (이전으로 돌아가도 같은 순서 유지)
+var elapsedBefore = 0;                   // 이전 접속에서 푼 시간(ms)
+var segStart = 0;                        // 이번 접속에서 시작한 시각
+var locked = false;
+var finished = false;
+
+function $(id) { return document.getElementById(id); }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function fmtQ(s) { return String(s).replace(/_{3,}/g, '<span class="blank"></span>'); }
+function hasHangul(s) { return /[가-힣]/.test(String(s).replace(/<[^>]+>/g, "")); }
+
+/* ══════ 이어풀기: 휴대폰(브라우저)에 진행 상황 저장 ══════ */
+function storage() { try { var k = "__t"; localStorage.setItem(k, k); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } }
+var LS = storage();
+function elapsedMs() { return elapsedBefore + (segStart ? Date.now() - segStart : 0); }
+function saveProgress() {
+  if (!LS || finished || !studentName) return;
+  try {
+    LS.setItem(SAVE_KEY, JSON.stringify({ v: 1, name: studentName, cur: current, answers: answers, orders: orders,
+      elapsed: elapsedMs(), savedAt: Date.now(), n: QUESTIONS.length }));
+  } catch (e) {}
+}
+function loadProgress() {
+  if (!LS) return null;
+  try {
+    var s = JSON.parse(LS.getItem(SAVE_KEY) || "null");
+    if (!s || s.v !== 1 || s.n !== QUESTIONS.length) return null;
+    if (Date.now() - s.savedAt > SAVE_DAYS * 864e5) { clearProgress(); return null; }
+    if (!s.answers.some(function (a) { return a !== null; })) return null;
+    return s;
+  } catch (e) { return null; }
+}
+function clearProgress() { if (LS) try { LS.removeItem(SAVE_KEY); } catch (e) {} }
+// 화면을 벗어나는 순간에도 한 번 더 저장 (탭 전환·앱 전환·뒤로가기)
+document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveProgress(); });
+window.addEventListener("pagehide", saveProgress);
+
+/* ══════ 시작 화면 ══════ */
+$("title").textContent = QUIZ.title;
+$("subtitle").textContent = QUIZ.subtitle || "";
+document.title = QUIZ.title + " | 영핏";
+$("chips").innerHTML = '<span class="chip">' + QUESTIONS.length + '문항</span>' +
+  (QUIZ.minutes ? '<span class="chip">약 ' + QUIZ.minutes + '분</span>' : "") +
+  '<span class="chip">결과 자동 전송</span>';
+
+var nameInput = $("name-input"), startBtn = $("start-btn");
+nameInput.addEventListener("input", function () { startBtn.disabled = nameInput.value.trim().length === 0; });
+nameInput.addEventListener("keydown", function (e) { if (e.key === "Enter" && !startBtn.disabled) startBtn.click(); });
+
+var saved = loadProgress();
+if (saved) {
+  var done = saved.answers.filter(function (a) { return a !== null; }).length;
+  $("resume-name").textContent = saved.name;
+  $("resume-at").textContent = QUESTIONS.length + "문제 중 " + done + "문제";
+  $("resume-box").classList.remove("hidden");
+  $("name-area").classList.add("hidden");
+}
+$("resume-btn").addEventListener("click", function () {
+  studentName = saved.name; answers = saved.answers; orders = saved.orders; elapsedBefore = saved.elapsed || 0;
+  var firstEmpty = answers.indexOf(null);
+  current = firstEmpty === -1 ? QUESTIONS.length - 1 : firstEmpty;
+  begin();
+});
+$("restart-btn").addEventListener("click", function () {
+  clearProgress(); saved = null;
+  $("resume-box").classList.add("hidden"); $("name-area").classList.remove("hidden"); nameInput.focus();
+});
+startBtn.addEventListener("click", function () {
+  studentName = nameInput.value.trim();
+  if (!studentName) return;
+  answers = QUESTIONS.map(function () { return null; });
+  orders = QUESTIONS.map(function (q) { return shuffle(q.choices); });
+  elapsedBefore = 0; current = 0;
+  begin();
+});
+
+function begin() {
+  segStart = Date.now();
+  $("who").textContent = studentName; $("who").classList.remove("hidden");
+  $("start-card").classList.add("hidden");
+  $("quiz-card").classList.remove("hidden");
+  saveProgress();
+  showQuestion();
+}
+
+/* ══════ 문제 화면 ══════ */
+function showQuestion() {
+  var q = QUESTIONS[current];
+  var answeredCount = answers.filter(function (a) { return a !== null; }).length;
+  $("bar").style.width = (answeredCount / QUESTIONS.length * 100) + "%";
+  $("count").textContent = (current + 1) + " / " + QUESTIONS.length;
+  $("back-btn").disabled = current === 0;
+  $("qno").textContent = "Q" + (current + 1);
+  $("qtag").textContent = q.tag || "";
+  $("inst").textContent = q.inst || "";
+  $("inst").classList.toggle("hidden", !q.inst);
+  var qt = $("qtext");
+  qt.innerHTML = fmtQ(q.q);
+  qt.className = "qtext" + (hasHangul(q.q) ? "" : " en");
+  $("hint").textContent = answers[current] !== null ? "답을 바꾸려면 새 보기를, 그대로 두려면 같은 보기를 누르세요" : "";
+
+  var box = $("choices");
+  box.innerHTML = "";
+  orders[current].forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.className = "choice" + (answers[current] === c ? " picked" : "");
+    b.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + c + '</span>';
+    b.addEventListener("click", function () { pick(c, b); });
+    box.appendChild(b);
+  });
+  $("qbody").classList.remove("fade-in"); void $("qbody").offsetWidth; $("qbody").classList.add("fade-in");
+}
+
+function pick(choice, btn) {
+  if (locked) return; locked = true;
+  answers[current] = choice;
+  Array.prototype.forEach.call($("choices").children, function (el) { el.classList.toggle("picked", el === btn); });
+  saveProgress();
+  flashSaved();
+  setTimeout(function () {
+    locked = false;
+    var next = answers.indexOf(null, current + 1);
+    if (next === -1) next = answers.indexOf(null);           // 앞에 건너뛴 문제가 있으면 그리로
+    if (next === -1) showResult();
+    else { current = next; showQuestion(); }
+  }, 550);
+}
+
+$("back-btn").addEventListener("click", function () {
+  if (locked || current === 0) return;
+  current--; saveProgress(); showQuestion();
+});
+
+var savedTimer;
+function flashSaved() {
+  if (!LS) return;
+  var el = $("savedmark");
+  el.textContent = "✓ 자동 저장됨"; el.style.opacity = 1;
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(function () { el.style.opacity = 0; }, 900);
+}
+
+/* ══════ 결과 화면 ══════ */
+var answersLog = [], wrongNumbers = [], correctCount = 0;
+
+function showResult() {
+  finished = true;
+  var durationSec = Math.round(elapsedMs() / 1000);
+  answersLog = QUESTIONS.map(function (q, i) {
+    return { no: i + 1, ok: answers[i] === q.answer, chosen: answers[i], answer: q.answer };
+  });
+  wrongNumbers = answersLog.filter(function (l) { return !l.ok; }).map(function (l) { return l.no; });
+  correctCount = QUESTIONS.length - wrongNumbers.length;
+  clearProgress();
+
+  $("quiz-card").classList.add("hidden");
+  $("result-area").classList.remove("hidden");
+  window.scrollTo(0, 0);
+
+  // 점수 링
+  var total = QUESTIONS.length, ratio = correctCount / total;
+  $("score-num").textContent = correctCount;
+  $("score-total").textContent = "/ " + total + "문항";
+  setTimeout(function () { $("ring-arc").style.strokeDashoffset = 326.7 * (1 - ratio); }, 60);
+  var m = ratio === 1 ? ["완벽해요! 🎉", "모든 문제를 맞혔어요."] :
+          ratio >= 0.8 ? ["아주 잘했어요! 👏", "틀린 문제만 해설로 확인해 봐요."] :
+          ratio >= 0.5 ? ["좋아요, 거의 다 왔어요 💪", "틀린 문제 해설을 꼭 읽어 보세요."] :
+                         ["괜찮아요, 지금부터예요 🌱", "해설을 보고 오답 클리닉에서 다시 잡아봐요."];
+  $("msg").textContent = studentName + " 학생, " + m[0];
+  $("msg-sub").textContent = m[1];
+
+  // 개념별 결과 (tag가 있는 문제만)
+  var tagMap = {}, tagOrder = [];
+  QUESTIONS.forEach(function (q, i) {
+    if (!q.tag) return;
+    if (!tagMap[q.tag]) { tagMap[q.tag] = { ok: 0, n: 0 }; tagOrder.push(q.tag); }
+    tagMap[q.tag].n++; if (answersLog[i].ok) tagMap[q.tag].ok++;
+  });
+  if (tagOrder.length > 1) {
+    $("tag-card").classList.remove("hidden");
+    $("tags").innerHTML = tagOrder.map(function (t) {
+      var s = tagMap[t], p = Math.round(s.ok / s.n * 100);
+      return '<div class="tagrow' + (p < 50 ? " weak" : "") + '"><span class="name">' + t + '</span>' +
+             '<span class="track"><i style="width:' + Math.max(p, 4) + '%"></i></span><span class="n">' + s.ok + '/' + s.n + '</span></div>';
+    }).join("");
+  }
+
+  renderExplanations(wrongNumbers.length ? "wrong" : "all");
+
+  var payload = {
+    quizId: QUIZ.id, quizTitle: QUIZ.title, student: studentName,
+    score: correctCount, total: total, wrong: wrongNumbers,
+    durationSec: durationSec, detail: answersLog
+  };
+  if (QUIZ.preview) {
+    window.__engfitLastPayload = payload;                     // 시안 확인용 (전송 안 함)
+    $("submit-status").textContent = "시안 모드라 시트로 전송하지 않았어요 (QUIZ.preview = true)";
+    $("submit-status").style.color = "#5d6680";
+  } else {
+    engfitSubmitWithStatus(payload);
+  }
+}
+
+function renderExplanations(mode) {
+  $("f-wrong").classList.toggle("on", mode === "wrong");
+  $("f-all").classList.toggle("on", mode === "all");
+  var box = $("explanations");
+  box.innerHTML = "";
+  var list = QUESTIONS.map(function (q, i) { return i; }).filter(function (i) { return mode === "all" || !answersLog[i].ok; });
+  if (!list.length) { box.innerHTML = '<div class="empty">틀린 문제가 없어요 👏</div>'; return; }
+  list.forEach(function (i) {
+    var q = QUESTIONS[i], log = answersLog[i];
+    var d = document.createElement("div");
+    d.className = "exp " + (log.ok ? "ok" : "wrong");
+    d.innerHTML = '<div class="top"><span class="badge">' + (log.ok ? "정답" : "오답") + '</span><span class="q">Q' + (i + 1) +
+      (q.tag ? ' · ' + q.tag : '') + '</span></div>' +
+      '<div class="q">' + fmtQ(q.q) + '</div>' +
+      '<div class="ans">' + (log.ok ? '<span class="right">✓ ' + q.answer + '</span>'
+                                    : '<span class="mine">내 답 ' + log.chosen + '</span><span class="right">정답 ' + q.answer + '</span>') + '</div>' +
+      '<div class="body">' + q.exp + '</div>';
+    box.appendChild(d);
+  });
+}
+$("f-wrong").addEventListener("click", function () { renderExplanations("wrong"); });
+$("f-all").addEventListener("click", function () { renderExplanations("all"); });
+
+$("kakao-btn").addEventListener("click", function () {
+  var msg = "[" + QUIZ.title + " 결과]\n학생: " + studentName +
+            "\n점수: " + correctCount + "/" + QUESTIONS.length +
+            "\n틀린 문항: " + (wrongNumbers.length ? wrongNumbers.join(", ") : "없음");
+  navigator.clipboard.writeText(msg).then(function () {
+    $("kakao-btn").textContent = "복사 완료! 카톡에 붙여넣기 하세요 ✓";
+  }).catch(function () {
+    prompt("아래 내용을 길게 눌러 복사하세요", msg);
+  });
+});
+
+/* ══════ 종이 학습지 인쇄 ══════ */
+function buildPrintSheet() {
+  var html = '<header><div><h2>' + QUIZ.title + '</h2><div class="meta">' + (QUIZ.subtitle || "") + '</div></div>' +
+    '<div class="meta">이름 ____________ &nbsp; 점수 ____ / ' + QUESTIONS.length + '<br><img src="' + document.querySelector(".brandbar img").src + '" alt=""></div></header>';
+  QUESTIONS.forEach(function (q, i) {
+    html += '<div class="pq"><div class="t">' + (q.inst ? '<small>' + q.inst + '</small>' : '') + (i + 1) + '. ' +
+      String(q.q).replace(/_{3,}/g, "________") + '</div><ol>' +
+      q.choices.map(function (c, k) { return '<li>' + CIRCLED[k] + ' ' + c + '</li>'; }).join("") + '</ol></div>';
+  });
+  html += '<div class="key"><h3>정답 및 해설</h3>' + QUESTIONS.map(function (q, i) {
+    return '<p><b>' + (i + 1) + '. ' + CIRCLED[q.choices.indexOf(q.answer)] + ' ' + q.answer + '</b> — ' + q.exp + '</p>';
+  }).join("") + '</div>';
+  $("print-sheet").innerHTML = html;
+}
+$("print-btn").addEventListener("click", function () { buildPrintSheet(); window.print(); });
+window.addEventListener("beforeprint", buildPrintSheet);
+</script>
+</body>
+</html>
