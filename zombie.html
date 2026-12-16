@@ -179,13 +179,13 @@ function cen(p){ if(!p||!vis(p,11,12)) return null; const a=PX(p[11]), b=PX(p[12
 function assign(objs,cs,gate,ok){ const pairs=[]; objs.forEach((o,i)=>cs.forEach((c,k)=>{ if(!c||(ok&&!ok(o,k))) return; const sr=c.sw/o.sw; if(sr<.55||sr>1.8) return; const d=Math.hypot(c.x-o.x,c.y-o.y)/o.sw, g=gate+Math.min(3,(o.miss||0)*2); if(d<g) pairs.push([d,i,k]); }));
   pairs.sort((a,b)=>a[0]-b[0]); const oi=objs.map(()=>-1), used=new Set(); for(const [d,i,k] of pairs){ if(oi[i]>=0||used.has(k)) continue; oi[i]=k; used.add(k); } return oi; }
 // 플레이어 ↔ 사람 짝 짓기: 모든 조합 중 '전체 거리'가 가장 작은 것 (한 명씩 먼저 고르면 옆 사람과 뒤바뀌기 쉬움)
-// 1P가 왼쪽, 2P가 그 오른쪽 … 순서가 뒤집히는 조합은 벌점을 줘서 서로 바뀌지 않게 함
+// 번호는 한 번 정해지면 고정: 아이들이 자리를 바꾸거나 엇갈려 지나가도 각자를 따라감 (왼쪽·오른쪽 순서로 다시 정하지 않음)
+// 잠깐 화면에서 사라졌던 아이는 1초 넘게 안 보이면 어디서 다시 나타나도 원래 번호로 돌아옴
 function assignPL(cs,ok){ const n=PL.length, a=new Array(n).fill(-1), used=new Set(), best={c:1e9,a:a.slice()};
   const M=PL.map(o=>cs.map((c,k)=>{ if(!c||(ok&&!ok(o,k))) return null; const sr=c.sw/o.sw; if(sr<.55||sr>1.8) return null;
-    const px=o.x+(o.vx||0)*.06, d=Math.hypot(c.x-px,c.y-o.y)/o.sw; return d<1.8+Math.min(3,(o.miss||0)*2)?d:null; }));
+    const px=o.x+(o.vx||0)*.06; let d=Math.hypot(c.x-px,c.y-o.y)/o.sw; if((o.miss||0)>1.2) return Math.min(d,1.5); return d<1.8+Math.min(3,(o.miss||0)*2)?d:null; }));
   (function rec(i,sum){ if(sum>=best.c) return; if(i===n){ best.c=sum; best.a=a.slice(); return; }
     for(let k=0;k<cs.length;k++){ let d=M[i][k]; if(d==null||used.has(k)) continue;
-      for(let q=0;q<i;q++) if(a[q]>=0&&cs[a[q]].x>cs[k].x){ d+=3; break; }
       used.add(k); a[i]=k; rec(i+1,sum+d); used.delete(k); a[i]=-1; }
     rec(i+1,sum+1.85+Math.min(3,(PL[i].miss||0)*2)); })(0,0);
   return best.a; }
@@ -215,7 +215,7 @@ const REG={ name:'플레이어 정하기',
     else if(PL.length&&now()-this.last>5) this.finish(); },
   draw(){ nightScene();
     txt('🙌 게임할 친구는 두 손을 머리 위로!',W()/2,H()*.13,H()*.065,'#ffe066');
-    txt('손 든 친구만 게임에 들어가요 · 뒤에 지나가는 사람은 안 들어가요',W()/2,H()*.22,H()*.03);
+    txt('서 있는 자리대로 왼쪽부터 1P·2P · 게임이 시작되면 번호는 끝까지 그대로예요',W()/2,H()*.22,H()*.03);
     for(let j=0;j<4;j++){ const on=j<PL.length, tr=T[j], x=W()*(j+.5)/4;
       if(on){ fitto(x,H()*.9,H()*.16,COLORS[j],{armL:tr.seen?tr.armL:-Math.PI*.7,armR:tr.seen?tr.armR:-Math.PI*.3,dark:DARK[j]}); txt(nm(j)+' ✔',x,H()*.5,H()*.05,'#fff',DARK[j]); }
       else { cx.save(); cx.globalAlpha=.35; fitto(x,H()*.9,H()*.16,'#ffffff',{dark:'#8a94b8'}); cx.restore(); txt((j+1)+'번',x,H()*.5,H()*.04,'#fff','#8a94b8'); } }
@@ -498,7 +498,7 @@ $('#bCourse').onclick=()=>startCourse();
 document.querySelectorAll('.gb').forEach(b=>b.onclick=()=>{ unlock(); mode='single'; setBgm('lobby'); beginReg(()=>startGame(b.dataset.g)); });
 $('#bSkip').onclick=()=>next(); $('#bMenu').onclick=()=>menu();
 $('#bFull').onclick=()=>{ (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{}); };
-$('#bMir').onclick=()=>{ MIR=!MIR; try{ localStorage.setItem('mvMirror',MIR?'1':'0'); }catch(e){} PL.forEach(o=>{ o.x=AR()-o.x; o.vx=0; }); PL.reverse(); SMS=[]; recal(); };
+$('#bMir').onclick=()=>{ MIR=!MIR; try{ localStorage.setItem('mvMirror',MIR?'1':'0'); }catch(e){} PL.forEach(o=>{ o.x=AR()-o.x; o.vx=0; }); SMS=[]; recal(); };
 $('#bAcc').onclick=()=>{ ACC=!ACC; try{ localStorage.setItem('mvAcc2',ACC?'full':'lite'); }catch(e){} initPose(); };
 $('#bSound').onclick=e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 소리':'🔇 소리'; bgm(); };
 $('#bBgm').onclick=e=>{ bgmOn=!bgmOn; e.target.textContent=bgmOn?'🎵 음악':'🎵 꺼짐'; bgm(); };
