@@ -115,7 +115,7 @@ function setStatus(t){ $('#status').textContent=t; }
 async function initPose(){ if(loading) return; loading=true; accLabel(); setStatus('몸 인식 프로그램을 불러오는 중…');
   try{ const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
     const fs = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-    const o = d => ({ baseOptions:{ modelAssetPath:MODEL(ACC), delegate:d }, runningMode:'VIDEO', numPoses:NPOSE, minPoseDetectionConfidence:.4, minPosePresenceConfidence:.4, minTrackingConfidence:.4 });
+    const o = d => ({ baseOptions:{ modelAssetPath:MODEL(ACC), delegate:d }, runningMode:'VIDEO', numPoses:NPOSE, minPoseDetectionConfidence:.5, minPosePresenceConfidence:.5, minTrackingConfidence:.5 });
     let lm; try{ lm = await vision.PoseLandmarker.createFromOptions(fs,o('GPU')); }catch(e){ lm = await vision.PoseLandmarker.createFromOptions(fs,o('CPU')); }
     const old=landmarker; landmarker=lm; detMs=0; detN=0; lastVT=-1; if(old) try{ old.close(); }catch(e){}
     setStatus('준비 완료! 시작 버튼을 누르거나, 양손을 머리 위로 2초 들면 좀비 코스가 시작돼요.');
@@ -126,12 +126,27 @@ async function startCam(id){ try{ if(vid.srcObject) vid.srcObject.getTracks().fo
     vid.srcObject = await navigator.mediaDevices.getUserMedia({ video: Object.assign(id?{deviceId:{exact:id}}:{},{width:{ideal:640},height:{ideal:360},frameRate:{ideal:30}}), audio:false });
     await vid.play(); await listCams(); if(id) $('#camSel').value=id; }catch(e){ console.warn(e); setStatus('카메라를 켜지 못했어요. 주소창 옆에서 카메라를 허용해 주세요.'); } }
 $('#camSel').onchange = e => startCam(e.target.value);
+// 화면이 어두우면(좀비 게임처럼 화면이 깜깜해서 방까지 어두워지면) 카메라 그림을 밝게 고쳐서 인식시켜요
+let DC=null, DX=null, LC=null, LX=null, litN=0, LIT=1;
+function detSrc(){ try{ if(!LC){ LC=document.createElement('canvas'); LC.width=32; LC.height=18; LX=LC.getContext('2d',{willReadFrequently:true}); DC=document.createElement('canvas'); DX=DC.getContext('2d'); }
+    if(++litN%15===1){ LX.drawImage(vid,0,0,32,18); const d=LX.getImageData(0,0,32,18).data; let sm=0; for(let i=0;i<d.length;i+=4) sm+=d[i]*.3+d[i+1]*.59+d[i+2]*.11; const m=sm/(d.length/4), want=Math.max(1,Math.min(2.2,110/Math.max(20,m))); LIT=LIT*.5+want*.5; }
+    if(LIT<1.08) return vid; const w=vid.videoWidth||640, h=vid.videoHeight||360; if(DC.width!==w||DC.height!==h){ DC.width=w; DC.height=h; } DX.filter=`brightness(${LIT.toFixed(2)}) contrast(1.15)`; DX.drawImage(vid,0,0,w,h); DX.filter='none'; return DC; }catch(e){ LIT=1; return vid; } }
+// 진짜 사람만: 의자·옷걸이·가방 같은 물건이 사람처럼 잡히는 것 빼기
+// 얼굴(코 + 눈)이 또렷하고, 어깨(앉아서 가려지면 양쪽 귀)가 보이고, 얼굴이 어깨 위에 알맞은 거리로 있고, 너무 작지 않아야 사람으로 쳐요
+function realPerson(p){ if(!p||!p[0]||p[0].v<.5) return false; if(!((p[2]&&p[2].v>.5)||(p[5]&&p[5].v>.5))) return false;
+  const n=PX(p[0]);
+  if(vis(p,11,12)&&p[11].v>.5&&p[12].v>.5){ const a=PX(p[11]), b=PX(p[12]), w=dist(a,b), sy=(a.y+b.y)/2, up=(sy-n.y)/Math.max(w,.001); return w>.035&&up>.15&&up<1.6&&Math.abs(n.x-(a.x+b.x)/2)<w*.9; }
+  if(p[7]&&p[8]&&p[7].v>.4&&p[8].v>.4){ const e=dist(PX(p[7]),PX(p[8])); return e>.018&&Math.abs(n.y-(p[7].y+p[8].y)/2)<e*.8; }
+  return false; }
+// 같은 아이를 두 번 잡은 '겹친 사람'은 하나만 남겨요 (이게 1P·2P가 한 아이에게 같이 붙던 원인)
+function pscore(p){ return [0,7,8,11,12,13,14,15,16].reduce((a,k)=>a+(p[k]?p[k].v:0),0); }
+function dedupe(A){ const cs=A.map(cen), drop=new Set(); for(let i=0;i<A.length;i++) for(let j=i+1;j<A.length;j++){ const a=cs[i], b=cs[j]; if(!a||!b||drop.has(i)||drop.has(j)) continue; if(Math.hypot(a.x-b.x,a.y-b.y)<.7*Math.max(a.sw,b.sw)) drop.add(pscore(A[i])>=pscore(A[j])?j:i); } return A.filter((p,k)=>!drop.has(k)); }
 function detect(t){ if(DEMO){ ALL=demo(t/1000); mapPlayers(); return; } if(!landmarker||vid.readyState<2) return; if(vid.currentTime===lastVT) return; lastVT=vid.currentTime;
   const t0=performance.now();
-  try{ const r=landmarker.detectForVideo(vid,t); ALL=(r.landmarks||[]).map(ls=>ls.map(l=>({x:MIR?1-l.x:l.x, y:l.y, v:l.visibility??1}))); }catch(e){ ALL=[]; }
+  try{ const r=landmarker.detectForVideo(detSrc(),t); ALL=(r.landmarks||[]).map(ls=>ls.map(l=>({x:MIR?1-l.x:l.x, y:l.y, v:l.visibility??1}))); }catch(e){ ALL=[]; }
   detMs=detMs*.95+(performance.now()-t0)*.05; detN++;
   if(ACC&&!loading&&detN>60&&detMs>45){ ACC=false; try{ localStorage.setItem('mvAcc2','lite'); }catch(e){} initPose(); } // 컴퓨터가 버거우면 빠름으로
-  ALL.sort((a,b)=>a[0].x-b[0].x); mapPlayers(); }
+  ALL=dedupe(ALL.filter(realPerson)); ALL.sort((a,b)=>a[0].x-b[0].x); mapPlayers(); }
 function demo(t){ const out=[]; for(let k=0;k<2;k++){ const c=.33+.34*k+Math.sin(t*.6+k*2)*.12, b=.45, s=.09, up=Math.sin(t*1.1+k)>.3, j=Math.max(0,Math.sin(t*5.5+k))*.05; const L=Array.from({length:33},()=>({x:c,y:b,v:1}));
   L[0]={x:c,y:b-s*1.2-j,v:1}; L[11]={x:c-s/2,y:b-j,v:1}; L[12]={x:c+s/2,y:b-j,v:1}; L[13]={x:c-s,y:b+(up?-s*.7:s*.7)-j,v:1}; L[14]={x:c+s,y:b+(up?-s*.7:s*.7)-j,v:1};
   L[15]={x:c-s*.8+Math.sin(t*4)*s*.9,y:b+(up?-s*1.7:s*1.3)-j,v:1}; L[16]={x:c+s*.8+Math.cos(t*4)*s*.9,y:b+(up?-s*1.7:s*1.3)-j,v:1}; L[23]={x:c-s*.35,y:b+s*1.6-j,v:1}; L[24]={x:c+s*.35,y:b+s*1.6-j,v:1}; L[25]={x:c-s*.4+Math.sin(t*8)*.01,y:b+s*2.5-j,v:1}; L[26]={x:c+s*.4,y:b+s*2.5-j+Math.sin(t*8)*.01,v:1}; out.push(L);} return out; }
@@ -178,19 +193,23 @@ function divide(){ const n=nP(); cx.fillStyle='#1e2b55'; for(let j=1;j<n;j++) cx
 function clipPan(j){ const {x0,w}=pan(j); cx.save(); cx.beginPath(); cx.rect(x0,0,w,H()); cx.clip(); }
 function scoreBox(j,s,y){ const {w,c}=pan(j), bw=Math.min(w*.8,W()*.2); y=dodge(c-bw/2,c+bw/2,y); rr(c-bw/2,y,bw,H()*.09,16); cx.fillStyle=DARK[j]; cx.fill(); txt(`${nm(j)}  ${s}`,c,y+H()*.045,Math.min(H()*.045,w*.09)); }
 // ---------- 플레이어 정하기: 처음에 손 든 사람만 게임에 들어가고, 그 사람만 계속 따라감 ----------
-function cen(p){ if(!p||!vis(p,11,12)) return null; const a=PX(p[11]), b=PX(p[12]); return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, sw:Math.max(.03,dist(a,b))}; }
-function assign(objs,cs,gate,ok){ const pairs=[]; objs.forEach((o,i)=>cs.forEach((c,k)=>{ if(!c||(ok&&!ok(o,k))) return; const sr=c.sw/o.sw; if(sr<.55||sr>1.8) return; const d=Math.hypot(c.x-o.x,c.y-o.y)/o.sw, g=gate+Math.min(3,(o.miss||0)*2); if(d<g) pairs.push([d,i,k]); }));
+// 사람 자리 = 어깨 가운데. 의자·책상에 앉아 어깨가 가려지면 얼굴(코·귀)로 자리를 잡아요. 몸을 옆으로 돌려도 크기가 덜 흔들리게 귀 사이 거리도 같이 봐요
+function cen(p){ if(!p) return null; const ed=(p[7]&&p[8]&&p[7].v>.3&&p[8].v>.3)?dist(PX(p[7]),PX(p[8])):0;
+  if(vis(p,11,12)){ const a=PX(p[11]), b=PX(p[12]); return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, sw:Math.max(.03,dist(a,b),ed*2)}; }
+  if(p[0]&&p[0].v>.5&&ed>0){ const n=PX(p[0]); return {x:n.x, y:n.y+ed*1.3, sw:Math.max(.03,ed*2.3)}; } return null; }
+function assign(objs,cs,gate,ok){ const pairs=[]; objs.forEach((o,i)=>cs.forEach((c,k)=>{ if(!c||(ok&&!ok(o,k))) return; const sr=c.sw/o.sw; if(sr<.45||sr>2.2) return; const d=Math.hypot(c.x-o.x,c.y-o.y)/o.sw, g=gate+Math.min(3,(o.miss||0)*2); if(d<g) pairs.push([d,i,k]); }));
   pairs.sort((a,b)=>a[0]-b[0]); const oi=objs.map(()=>-1), used=new Set(); for(const [d,i,k] of pairs){ if(oi[i]>=0||used.has(k)) continue; oi[i]=k; used.add(k); } return oi; }
 // 플레이어 ↔ 사람 짝 짓기: 모든 조합 중 '전체 거리'가 가장 작은 것 (한 명씩 먼저 고르면 옆 사람과 뒤바뀌기 쉬움)
 // 번호는 한 번 정해지면 고정: 아이들이 자리를 바꾸거나 엇갈려 지나가도 각자를 따라감 (왼쪽·오른쪽 순서로 다시 정하지 않음)
-// 잠깐 화면에서 사라졌던 아이는 1초 넘게 안 보이면 어디서 다시 나타나도 원래 번호로 돌아옴
-function assignPL(cs,ok){ const n=PL.length, a=new Array(n).fill(-1), used=new Set(), best={c:1e9,a:a.slice()};
-  const M=PL.map(o=>cs.map((c,k)=>{ if(!c||(ok&&!ok(o,k))) return null; const sr=c.sw/o.sw; if(sr<.55||sr>1.8) return null;
-    const px=o.x+(o.vx||0)*.06; let d=Math.hypot(c.x-px,c.y-o.y)/o.sw; if((o.miss||0)>1.2) return Math.min(d,1.5); return d<1.8+Math.min(3,(o.miss||0)*2)?d:null; }));
+// 안 보이는 아이의 번호는 비워 두고, 그 아이가 앉아 있던 자리 근처에 다시 나타나면 원래 번호로 돌아옴
+// (예전엔 1초 넘게 안 보이면 '아무 데서나' 다시 잡아서, 옆 친구를 빼앗아 1P·2P가 한 아이에게 붙었음)
+function assignPL(cs,ok){ const n=PL.length, a=new Array(n).fill(-1), used=new Set(), best={c:1e9,a:a.slice()}, U=3.4;
+  const M=PL.map((o,i)=>cs.map((c,k)=>{ if(!c||(ok&&!ok(o,k,i))) return null; const sr=c.sw/o.sw; if(sr<.45||sr>2.2) return null;
+    const m=o.miss||0, px=m?o.x:o.x+(o.vx||0)*.06, d=Math.hypot((c.x-px)/o.sw,(c.y-o.y)*.8/o.sw); return d<1.6+Math.min(1.6,m*1.2)?d:null; }));
   (function rec(i,sum){ if(sum>=best.c) return; if(i===n){ best.c=sum; best.a=a.slice(); return; }
     for(let k=0;k<cs.length;k++){ let d=M[i][k]; if(d==null||used.has(k)) continue;
       used.add(k); a[i]=k; rec(i+1,sum+d); used.delete(k); a[i]=-1; }
-    rec(i+1,sum+1.85+Math.min(3,(PL[i].miss||0)*2)); })(0,0);
+    rec(i+1,sum+U); })(0,0);
   return best.a; }
 // 팔다리 흔들림 줄이기: 점을 부드럽게 따라가고, 잠깐 안 보이는 팔다리는 0.4초 동안 마지막 자리를 그대로 씀
 function smooth(i,p){ const S=SMS[i]||(SMS[i]=[]), t=now(), sw=PL[i].sw, ar=AR();
@@ -201,23 +220,34 @@ function mapPlayers(){ const t=now(), dt=Math.min(.5,lastDT?t-lastDT:0); lastDT=
   if(!PL.length){ raw=ALL; rawSrc=ALL; return; }
   const cs=ALL.map(cen), oa=assign(OT,cs,1.5), age=cs.map(()=>0); oa.forEach((k,j)=>{ if(k>=0) age[k]=OT[j].age+dt; });
   // 플레이어 자리는 '플레이어였던 사람'이나 '방금 나타난 사람'만 잡음 (원래 옆에 서 있던 다른 사람은 안 잡음)
-  const oi=assignPL(cs,(o,k)=>age[k]<=.7||(o.miss===0&&Math.hypot(cs[k].x-o.x,cs[k].y-o.y)<.8*o.sw));
+  // 다른 번호 아이가 있던 자리의 사람은 못 가져가고, 원래 옆에 서 있던 다른 사람(오래 보인 사람)도 바로 옆이 아니면 안 잡음
+  const oi=assignPL(cs,(o,k,i)=>{ const c=cs[k], di=Math.hypot(c.x-o.x,c.y-o.y)/o.sw;
+    if(age[k]>1&&di>.8) return false;
+    return PL.every((q,j)=>j===i||q.miss>1.5||Math.hypot(c.x-q.x,c.y-q.y)/q.sw>=Math.min(.9,di)); });
   rawSrc=PL.map((o,i)=>{ const k=oi[i]; if(k<0){ o.miss+=dt; o.vx=0; return null; } const c=cs[k]; if(o.miss>.3){ T[i].prev=null; SMS[i]=null; o.vx=0; } else if(dt>0) o.vx=o.vx*.7+((c.x-o.x)/dt)*.3; o.miss=0; o.x=c.x; o.y=c.y; o.sw=o.sw*.8+c.sw*.2; return ALL[k]; });
   raw=rawSrc.map((p,i)=>p&&smooth(i,p));
   const mine=new Set(oi.filter(k=>k>=0)); OT=cs.map((c,k)=>c&&!mine.has(k)?{x:c.x,y:c.y,sw:c.sw,age:age[k]}:null).filter(Boolean); }
 // 새 플레이어: 들어오면 왼쪽부터 1P, 2P … 로 다시 줄 세움 (손 든 순서와 상관없이 화면 칸과 서 있는 자리가 맞게)
 function addPlayer(c){ PL.push({x:c.x,y:c.y,sw:c.sw,miss:0,vx:0}); OT=OT.filter(o=>Math.hypot(o.x-c.x,o.y-c.y)>.8*c.sw); PL.sort((a,b)=>a.x-b.x); SMS=[]; recal(); mapPlayers(); }
 const REG={ name:'플레이어 정하기',
-  start(){ setNP(4); PL=[]; raw=ALL; rawSrc=ALL; SMS=[]; recal(); this.cand=[]; this.last=0; this.t0=now(); this.done=false; },
-  finish(){ if(this.done||!PL.length) return; this.done=true; setNP(Math.min(4,PL.length+2)); sfx.win(); const f=this.after; this.after=null; curG=null; if(f) f(); },
-  update(dt){ if(this.done) return; const used=new Set(PL.length?rawSrc.filter(Boolean):[]); const cs=ALL.map((p,k)=>used.has(p)?null:cen(p));
+  start(){ setNP(4); PL=[]; raw=ALL; rawSrc=ALL; SMS=[]; recal(); this.cand=[]; this.last=0; this.t0=now(); this.done=false; this.chk=0; this.ok=0; this.st=[0,0,0,0]; },
+  // 다 정한 뒤 '번호 확인': 모두가 1.5초 동안 끊기지 않고 잡혀야 시작 (안 보이는 아이가 있으면 기다림 · 다음 ▶ 누르면 바로 시작)
+  check(){ if(!this.chk){ this.chk=now(); this.ok=0; sfx.go(); } },
+  finish(force){ if(this.done||!PL.length) return; if(!force){ this.check(); return; } this.done=true; setNP(Math.min(4,PL.length+2)); sfx.win(); const f=this.after; this.after=null; curG=null; if(f) f(); },
+  update(dt){ if(this.done) return;
+    if(this.chk){ PL.forEach((o,i)=>{ this.st[i]=rawSrc[i]?this.st[i]+dt:0; }); this.ok=PL.every((o,i)=>this.st[i]>=1.5)?this.ok+dt:0; if(this.ok>0) this.finish(true); return; }
+    const used=new Set(PL.length?rawSrc.filter(Boolean):[]); const cs=ALL.map((p,k)=>used.has(p)?null:cen(p));
     const oi=assign(this.cand,cs,1.5); this.cand=this.cand.filter((o,i)=>{ const k=oi[i]; if(k<0){ o.miss+=dt; o.h=Math.max(0,o.h-dt*2); return o.miss<.6; } const c=cs[k]; o.x=c.x; o.y=c.y; o.sw=c.sw; o.miss=0; if(poseOK(ALL[k],'up')) o.h+=dt; else o.h=Math.max(0,o.h-dt*1.5); o.p=ALL[k]; cs[k]=null; return true; });
     cs.forEach((c,k)=>{ if(c) this.cand.push({x:c.x,y:c.y,sw:c.sw,miss:0,h:0,p:ALL[k]}); });
     this.cand=this.cand.filter(o=>{ if(o.h>=1.2&&PL.length<4){ addPlayer(o); this.last=now(); sfx.win(); burst(W()*(PL.length-.5)/4,H()*.55,COLORS[PL.length-1],26); return false; } return true; });
-    if(PL.length>=4&&now()-this.last>1.5) this.finish();
-    else if(PL.length&&now()-this.last>5) this.finish(); },
+    if(PL.length>=4&&now()-this.last>1.5) this.check();
+    else if(PL.length&&now()-this.last>5) this.check(); },
   draw(){ nightScene();
-    txt('🙌 게임할 친구는 두 손을 머리 위로!',W()/2,H()*.13,H()*.065,'#ffe066');
+    if(this.chk){ txt('👀 번호 확인 중! 자리에서 움직이지 말고 카메라를 봐요',W()/2,H()*.13,H()*.055,'#ffe066'); txt('모두 ✔가 되면 바로 시작해요 · 다음 ▶ 누르면 지금 시작',W()/2,H()*.22,H()*.032);
+      PL.forEach((o,i)=>{ const x=W()*(i+.5)/4, okk=this.st[i]>=1.5, tr=T[i]; cx.save(); if(!rawSrc[i]) cx.globalAlpha=.4; fitto(x,H()*.9,H()*.16,COLORS[i],{armL:tr.seen?tr.armL:-Math.PI*.7,armR:tr.seen?tr.armR:-Math.PI*.3,dark:DARK[i]}); cx.restore();
+        txt(okk?nm(i)+' 확인 ✔':rawSrc[i]?nm(i)+' 확인 중…':nm(i)+' 안 보여요',x,H()*.5,H()*.045,okk?'#fff':rawSrc[i]?'#ffe066':'#ff8787',DARK[i]); if(!rawSrc[i]) txt('원래 자리에서 카메라 보기',x,H()*.57,H()*.026); });
+      return; }
+    txt('🙌 게임할 친구는 자기 자리에서 두 손을 머리 위로!',W()/2,H()*.13,H()*.065,'#ffe066');
     txt('서 있는 자리대로 왼쪽부터 1P·2P · 게임이 시작되면 번호는 끝까지 그대로예요',W()/2,H()*.22,H()*.03);
     for(let j=0;j<4;j++){ const on=j<PL.length, tr=T[j], x=W()*(j+.5)/4;
       if(on){ fitto(x,H()*.9,H()*.16,COLORS[j],{armL:tr.seen?tr.armL:-Math.PI*.7,armR:tr.seen?tr.armR:-Math.PI*.3,dark:DARK[j]}); txt(nm(j)+' ✔',x,H()*.5,H()*.05,'#fff',DARK[j]); }
@@ -255,6 +285,8 @@ function pip(){ const {w,h,x,y}=pipR(); cx.save(); rr(x-4,y-4,w+8,h+8,12); cx.fi
   if(vid.readyState>=2&&!DEMO){ if(MIR){ cx.translate(x+w,y); cx.scale(-1,1); cx.drawImage(vid,0,0,w,h); const r=devicePixelRatio||1; cx.setTransform(r,0,0,r,0,0); } else cx.drawImage(vid,x,y,w,h); } else { cx.fillStyle='#2b3b6e'; cx.fillRect(x,y,w,h); }
   ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,16,'#fff',DARK[i%4]); });
   cx.restore(); if(!ALL.length) txt('카메라 앞에 서 주세요',x+w/2,y+h+18,15); }
+// 게임 중 안 보이는 번호: 그 번호는 비워 두고 카메라 밑에 알려 줘요 (원래 자리로 돌아오면 다시 붙음)
+function missHint(){ if(!PL.length||!curG||curG===REG||curG.isResult||curG.isEnd||DEMO) return; const r=pipR(), ms=PL.map((o,i)=>o.miss>.8?nm(i):null).filter(Boolean); if(ms.length) txt(ms.join('·')+' 안 보여요 · 원래 자리에서 카메라 보기',r.x+r.w/2,r.y+r.h+H()*.03,H()*.026,'#ff8787'); }
 let shake=0, parts=[], pops=[];
 function burst(x,y,c,n=16,sp=1){ for(let i=0;i<n;i++){ const a=Math.random()*7, v=(Math.random()*.6+.4)*H()*sp; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-H()*.3,t:.8,c,r:H()*(.008+Math.random()*.01)}); } }
 function stepParts(dt){ parts.forEach(p=>{ p.vy+=H()*1.6*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.t-=dt; }); parts=parts.filter(p=>p.t>0); parts.forEach(p=>{ cx.globalAlpha=Math.min(1,p.t*2); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill(); }); cx.globalAlpha=1; }
@@ -579,7 +611,7 @@ function chips(){ $('#chips').innerHTML=mode==='course'?COURSE.map((k,i)=>`<span
 function show(g){ $('#menu').classList.toggle('hide',g); $('#hud').classList.toggle('hide',!g); $('#ctl').classList.toggle('hide',!g); $('#bAgain').classList.add('hide'); }
 function startGame(k){ setBgm(k); curKey=k; curG=G[k]; curG.lv=1; curG.lvT=-9; gStart=now(); parts=[]; pops=[]; $('#title').textContent=G[k].name; show(true); chips(); curG.start(); }
 async function startCourse(){ unlock(); mode='course'; CP=[0,0,0,0]; setBgm('lobby'); ci=0; beginReg(async()=>{ $('#title').textContent='준비'; await CFG.intro(); if(mode==='course'&&!curG) startGame(COURSE[0]); }); }
-function next(){ if(curG===REG){ REG.finish(); return; } if(curG&&curG.isEnd){ menu(); return; }
+function next(){ if(curG===REG){ REG.finish(true); return; } if(curG&&curG.isEnd){ menu(); return; }
   if(curG&&curG.scores&&!curG.isResult&&started(curG)){ showResult(curG); return; }
   if(mode==='course'){ ci++; if(ci<COURSE.length) startGame(COURSE[ci]); else finish(); } else menu(); }
 // 코스 끝: 이번 코스 점수로 챔피언
@@ -607,7 +639,7 @@ function loop(){ const t=now(), dt=Math.min(.1,t-last); last=t; cloudT+=dt; layo
   else { nightScene(); const m=Math.max(nP(),2); for(let j=0;j<m;j++){ const tr=T[j]; fitto(W()*(j+.5)/m,H()*.95,H()*.14,COLORS[j],{armL:tr.seen?tr.armL:undefined,armR:tr.seen?tr.armR:undefined,run:tr.seen?0:now()*6,dark:DARK[j]}); }
     if(!$('#menu').classList.contains('hide')){ raiseT=raw.some(p=>poseOK(p,'up'))?raiseT+dt:0; if(raiseT>2){ raiseT=0; startCourse(); } } }
   if(curG&&curG!==REG&&!curG.isResult&&PL.length) PL.forEach((o,i)=>{ if(o.miss>1.5) txt('👀 '+nm(i)+' 친구, 처음 자리로 돌아와요',W()/2,H()*(.2+i*.06),H()*.04,'#fff',DARK[i]); });
-  stepParts(dt); stepPops(dt); cx.restore(); pip(); requestAnimationFrame(loop); }
+  stepParts(dt); stepPops(dt); cx.restore(); pip(); missHint(); requestAnimationFrame(loop); }
 (async()=>{ if(!DEMO){ await startCam(); await initPose(); } else setStatus('데모 모드'); requestAnimationFrame(loop); })();
 window.__G=G; window.__T=T; window.__start=k=>{ mode='single'; startGame(k); };
 </script>
