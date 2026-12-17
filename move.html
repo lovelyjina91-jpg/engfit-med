@@ -290,7 +290,9 @@ function fitto(x,y,s,col,o={}){ const run=o.run||0, lift=o.lift||0, sq=Math.min(
   cx.fillStyle='#ffc93c'; cx.beginPath(); cx.moveTo(x,hy-s*.02); cx.lineTo(x-s*.1,hy-s*.22); cx.lineTo(x+s*.1,hy-s*.22); cx.fill(); cx.beginPath(); cx.arc(x,hy-s*.26,s*.08,0,7); cx.fill();
   if(o.num!=null) txt(o.num,x,hy-s*.55,s*.36,'#fff',dk); cx.restore(); }
 // 카메라 화면: 맨 위 가운데
-function pipR(){ const w=W()*.15, h=w/AR(); return {x:W()-w-W()*.015, y:H()-h-H()*.03, w, h}; }
+function pipR(){ const w=W()*.14, h=w/AR(); return {x:(W()-w)/2, y:H()-h-H()*.015, w, h}; }
+// 가운데 아래 글씨가 카메라 화면에 가리면 카메라 위로 올림
+function belowY(y){ const r=pipR(); return y+H()*.02>r.y?Math.min(y,r.y-H()*.035):y; }
 // 카메라 화면이 위에 있을 때만 그 아래 높이 (지금은 오른쪽 아래라서 0)
 function pipBot(){ const r=pipR(); return r.y<H()*.5?r.y+r.h:0; }
 // 위 가운데 카메라 화면과 겹치면 그 아래로 내려요
@@ -624,8 +626,8 @@ function drawResult(g,sc,rk,n,rec){ sky(0,0,W(),H(),'#4dabf7','#d0ebff'); cx.fil
     if(n>1) txt(MEDAL[r]||`${r}등`,x,top+ph*.32,Math.min(H()*.07,pw*.3));
     txt(fmtS(g,sc[j]),x,top+ph*(n>1?.72:.5),Math.min(H()*.04,pw*.11));
     fitto(x,top,H()*.13,COLORS[j],{armL:r===1?-Math.PI*.7:Math.PI*.7,armR:r===1?-Math.PI*.3:Math.PI*.3,lift:r===1?Math.abs(Math.sin(now()*5+j))*.25:0,dark:DARK[j],num:nm(j)}); }
-  if(mode==='course'&&n>1) txt('이번 코스 점수  '+CP.slice(0,n).map((v,j)=>`${nm(j)} ${v}`).join(' · '),W()/2,H()*.93,H()*.035);
-  else txt(mode==='single'?'🔁 한 판 더  ·  다음 ▶ 누르면 처음 화면':'다음 ▶ 누르면 다음 게임',W()/2,H()*.93,H()*.03); }
+  if(mode==='course'&&n>1) txt('이번 코스 점수  '+CP.slice(0,n).map((v,j)=>`${nm(j)} ${v}`).join(' · '),W()/2,belowY(H()*.93),H()*.035);
+  else txt(mode==='single'?'🔁 한 판 더  ·  다음 ▶ 누르면 처음 화면':'다음 ▶ 누르면 다음 게임',W()/2,belowY(H()*.93),H()*.03); }
 // ---------- 진행 ----------
 const COURSE=['stretch','run','mole','pose','slice','freeze','cool'];
 const CFG={ end:'🎉 몸풀기 끝! 수업하러 가요', champ:'오늘의 무브 챔피언', intro:()=>say('intro'), endVoice:()=>play('end') };
@@ -643,7 +645,7 @@ function finish(){ setBgm('lobby'); const n=nP(), cp=CP.slice(0,n), rk=ranks(cp)
     if(!champ){ for(let j=0;j<n;j++) fitto(W()*(j+.5)/n,H()*.85,H()*.2,COLORS[j],{armL:-Math.PI*.7,armR:-Math.PI*.3,sq:Math.abs(Math.sin(now()*4+j))*.7,dark:DARK[j]}); txt(CFG.end,W()/2,H()*.3,H()*.08,'#ffe066'); return; }
     txt('🏆 '+CFG.champ,W()/2,H()*.1,H()*.055,'#ffe066'); txt(w.map(nm).join(' · ')+(w.length>1?' 공동 챔피언!':' 챔피언!'),W()/2,H()*.21,H()*.085,'#fff','#c2410c');
     for(let j=0;j<n;j++){ const x=W()*(j+.5)/n, r=rk[j]; fitto(x,H()*.82,H()*(r===1?.17:.13),COLORS[j],{armL:-Math.PI*.7,armR:-Math.PI*.3,sq:r===1?Math.abs(Math.sin(now()*4+j))*.6:0,dark:DARK[j],num:nm(j)}); txt(`${MEDAL[r]||r+'등'}  ${cp[j]}점`,x,H()*.9,Math.min(H()*.045,W()/n*.08)); }
-    txt(CFG.end,W()/2,H()*.97,H()*.03); } };
+    txt(CFG.end,W()/2,belowY(H()*.97),H()*.03); } };
   $('#title').textContent='끝'; CFG.endVoice(); sfx.win(); if(champ) w.forEach(j=>burst(W()*(j+.5)/n,H()*.5,'#ffd43b',50,1.4)); setTimeout(()=>{ if(mode==='course'&&curG&&curG.isEnd) menu(); },15000); }
 function menu(){ mode=null; curG=null; PL=[]; raw=ALL; rawSrc=ALL; SMS=[]; REG.after=null; if(voice) voice.pause(); bgm(); show(false); board(); }
 $('#bAgain').onclick=()=>{ if(curKey&&PL.length) startGame(curKey); };
