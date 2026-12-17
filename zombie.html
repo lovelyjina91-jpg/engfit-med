@@ -112,9 +112,10 @@ function bgmClock(){ if(!bgmSrc||!AC) return null; return now()+(bgmT0-AC.curren
 let NPOSE=4; function setNP(k){ if(k===NPOSE) return; NPOSE=k; if(landmarker) try{ const r=landmarker.setOptions({numPoses:k}); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
 let landmarker=null, raw=[], rawSrc=[], lastVT=-1, ALL=[], PL=[], OT=[], lastDT=0, SMS=[];
 // 인식 정확도: 정확(full 모델, 팔다리를 더 잘 잡음) · 빠름(lite 모델, 느린 컴퓨터용). 정확이 너무 느리면 저절로 빠름으로 바꿈
-let ACC = (()=>{ try{ return localStorage.getItem('mvAcc2')==='full'; }catch(e){ return false; } })(), detMs=0, detN=0, loading=false;
-const MODEL = a => { const m=a?'full':'lite'; return `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${m}/float16/1/pose_landmarker_${m}.task`; };
-function accLabel(){ const b=$('#bAcc'); if(b) b.textContent=ACC?'🎯 인식: 정확':'⚡ 인식: 빠름'; }
+// 인식 단계: 0 빠름(lite) · 1 정확(full, 기본) · 2 아주 정확(heavy). 컴퓨터가 버거우면 이번만 한 단계 내려요 (다음에 켜면 다시 시도)
+let ACC = (()=>{ try{ const v=localStorage.getItem('mvAcc3'); return v==null?1:Math.max(0,Math.min(2,+v)); }catch(e){ return 1; } })(), detMs=0, detN=0, loading=false;
+const MODEL = a => { const m=['lite','full','heavy'][a]||'full'; return `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${m}/float16/1/pose_landmarker_${m}.task`; };
+function accLabel(){ const b=$('#bAcc'); if(b) b.textContent=['⚡ 인식: 빠름','🎯 인식: 정확','🔬 인식: 아주 정확'][ACC]; }
 function setStatus(t){ $('#status').textContent=t; }
 async function initPose(){ if(loading) return; loading=true; accLabel(); setStatus('몸 인식 프로그램을 불러오는 중…');
   try{ const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
@@ -123,11 +124,11 @@ async function initPose(){ if(loading) return; loading=true; accLabel(); setStat
     let lm; try{ lm = await vision.PoseLandmarker.createFromOptions(fs,o('GPU')); }catch(e){ lm = await vision.PoseLandmarker.createFromOptions(fs,o('CPU')); }
     const old=landmarker; landmarker=lm; detMs=0; detN=0; lastVT=-1; if(old) try{ old.close(); }catch(e){}
     setStatus('준비 완료! 시작 버튼을 누르거나, 양손을 머리 위로 2초 들면 좀비 코스가 시작돼요.');
-  }catch(e){ console.warn(e); if(ACC){ ACC=false; loading=false; accLabel(); return initPose(); } setStatus('몸 인식 프로그램을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침 해 주세요.'); }
+  }catch(e){ console.warn(e); if(ACC>0){ ACC--; loading=false; accLabel(); return initPose(); } setStatus('몸 인식 프로그램을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침 해 주세요.'); }
   loading=false; }
 async function listCams(){ try{ const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'); $('#camSel').innerHTML=ds.map((d,i)=>`<option value="${d.deviceId}">${d.label||('카메라 '+(i+1))}</option>`).join(''); }catch(e){} }
 async function startCam(id){ try{ if(vid.srcObject) vid.srcObject.getTracks().forEach(t=>t.stop());
-    vid.srcObject = await navigator.mediaDevices.getUserMedia({ video: Object.assign(id?{deviceId:{exact:id}}:{},{width:{ideal:640},height:{ideal:360},frameRate:{ideal:30}}), audio:false });
+    vid.srcObject = await navigator.mediaDevices.getUserMedia({ video: Object.assign(id?{deviceId:{exact:id}}:{},{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}), audio:false });
     await vid.play(); await listCams(); if(id) $('#camSel').value=id; }catch(e){ console.warn(e); setStatus('카메라를 켜지 못했어요. 주소창 옆에서 카메라를 허용해 주세요.'); } }
 $('#camSel').onchange = e => startCam(e.target.value);
 // 화면이 어두우면(좀비 게임처럼 화면이 깜깜해서 방까지 어두워지면) 카메라 그림을 밝게 고쳐서 인식시켜요
@@ -149,7 +150,7 @@ function detect(t){ if(DEMO){ ALL=demo(t/1000); mapPlayers(); return; } if(!land
   const t0=performance.now();
   try{ const r=landmarker.detectForVideo(detSrc(),t); ALL=(r.landmarks||[]).map(ls=>ls.map(l=>({x:MIR?1-l.x:l.x, y:l.y, v:l.visibility??1}))); }catch(e){ ALL=[]; }
   detMs=detMs*.95+(performance.now()-t0)*.05; detN++;
-  if(ACC&&!loading&&detN>60&&detMs>45){ ACC=false; try{ localStorage.setItem('mvAcc2','lite'); }catch(e){} initPose(); } // 컴퓨터가 버거우면 빠름으로
+  if(ACC>0&&!loading&&detN>60&&detMs>(ACC===2?55:45)){ ACC--; initPose(); } // 컴퓨터가 버거우면 한 단계 내림 (이번만)
   ALL=dedupe(ALL.filter(realPerson)); ALL.sort((a,b)=>a[0].x-b[0].x); mapPlayers(); }
 function demo(t){ const out=[]; for(let k=0;k<2;k++){ const c=.33+.34*k+Math.sin(t*.6+k*2)*.12, b=.45, s=.09, up=Math.sin(t*1.1+k)>.3, j=Math.max(0,Math.sin(t*5.5+k))*.05; const L=Array.from({length:33},()=>({x:c,y:b,v:1}));
   L[0]={x:c,y:b-s*1.2-j,v:1}; L[11]={x:c-s/2,y:b-j,v:1}; L[12]={x:c+s/2,y:b-j,v:1}; L[13]={x:c-s,y:b+(up?-s*.7:s*.7)-j,v:1}; L[14]={x:c+s,y:b+(up?-s*.7:s*.7)-j,v:1};
@@ -226,7 +227,8 @@ function mapPlayers(){ const t=now(), dt=Math.min(.5,lastDT?t-lastDT:0); lastDT=
   // 플레이어 자리는 '플레이어였던 사람'이나 '방금 나타난 사람'만 잡음 (원래 옆에 서 있던 다른 사람은 안 잡음)
   // 다른 번호 아이가 있던 자리의 사람은 못 가져가고, 원래 옆에 서 있던 다른 사람(오래 보인 사람)도 바로 옆이 아니면 안 잡음
   const oi=assignPL(cs,(o,k,i)=>{ const c=cs[k], di=Math.hypot(c.x-o.x,c.y-o.y)/o.sw;
-    if(age[k]>1&&di>.8) return false;
+    // 반짝 나타났다 사라지는 가짜 사람(.2초 미만)은 안 잡고, 오래 옆에 있던 다른 사람도 바로 옆이 아니면 안 잡음
+    if(di>.8&&(age[k]<.2||age[k]>2.5)) return false;
     return PL.every((q,j)=>j===i||q.miss>1.5||Math.hypot(c.x-q.x,c.y-q.y)/q.sw>=Math.min(.9,di)); });
   rawSrc=PL.map((o,i)=>{ const k=oi[i]; if(k<0){ o.miss+=dt; o.vx=0; return null; } const c=cs[k]; if(o.miss>.3){ T[i].prev=null; SMS[i]=null; o.vx=0; } else if(dt>0) o.vx=o.vx*.7+((c.x-o.x)/dt)*.3; o.miss=0; o.x=c.x; o.y=c.y; o.sw=o.sw*.8+c.sw*.2; return ALL[k]; });
   raw=rawSrc.map((p,i)=>p&&smooth(i,p));
@@ -684,7 +686,7 @@ document.querySelectorAll('.gb').forEach(b=>b.onclick=()=>{ unlock(); mode='sing
 $('#bSkip').onclick=()=>next(); $('#bMenu').onclick=()=>menu();
 $('#bFull').onclick=()=>{ (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{}); };
 $('#bMir').onclick=()=>{ MIR=!MIR; try{ localStorage.setItem('mvMirror',MIR?'1':'0'); }catch(e){} PL.forEach(o=>{ o.x=AR()-o.x; o.vx=0; }); SMS=[]; recal(); };
-$('#bAcc').onclick=()=>{ ACC=!ACC; try{ localStorage.setItem('mvAcc2',ACC?'full':'lite'); }catch(e){} initPose(); };
+$('#bAcc').onclick=()=>{ ACC=(ACC+1)%3; try{ localStorage.setItem('mvAcc3',String(ACC)); }catch(e){} initPose(); };
 $('#bSound').onclick=e=>{ soundOn=!soundOn; e.target.textContent=soundOn?'🔊 소리':'🔇 소리'; bgm(); };
 $('#bBgm').onclick=e=>{ bgmOn=!bgmOn; e.target.textContent=bgmOn?'🎵 음악':'🎵 꺼짐'; bgm(); };
 function layout(){ const r=devicePixelRatio||1; if(cv.width!==Math.round(innerWidth*r)||cv.height!==Math.round(innerHeight*r)){ cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); } cx.setTransform(r,0,0,r,0,0); }
