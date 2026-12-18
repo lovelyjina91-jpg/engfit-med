@@ -170,7 +170,7 @@ function track(dt){ for(let j=0;j<4;j++){ const p=raw[j], tr=T[j]; if(!p||!vis(p
     const dy=(sh.y-tr.base)/sw; tr.sq=Math.max(0,dy);
     if(!tr.down){ if(dy>SQ_DN){ tr.down=1; tr.downT=now(); } else if(dy<-.15) tr.base=tr.base*.8+sh.y*.2; else if(dy<.15) tr.base=tr.base*.95+sh.y*.05; } // 서 있을 때만 기준 높이 맞춤
     else if(dy<SQ_UP){ tr.down=0; tr.squats++; tr.upT=now(); } else if(now()-tr.downT>6){ tr.base=sh.y; tr.down=0; } // 6초 넘게 '앉음'이면 자리를 옮긴 것으로 보고 기준 다시
-    let e=0; if(tr.prev){ let c=0; [0,13,14,15,16,25,26,27,28].forEach(k=>{ if(p[k].v>.5){ e+=dist(PX(p[k]),tr.prev[k])/sw; c++; } }); e=c?e/c*7:0; } // 보이는 관절만 평균 (발목까지) tr.prev=p.map(PX); tr.en=tr.en*.75+e*.25;
+    let e=0; if(tr.prev){ let c=0; [0,13,14,15,16,25,26,27,28].forEach(k=>{ if(p[k].v>.5){ e+=dist(PX(p[k]),tr.prev[k])/sw; c++; } }); e=c?e/c*7:0; } tr.prev=p.map(PX); tr.en=tr.en*.75+e*.25; // 보이는 관절만 평균 (발목까지)
     const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x); tr.armL=vis(p,11,15)?ang(ls,PX(p[15])):Math.PI*.6; tr.armR=vis(p,12,16)?ang(rs,PX(p[16])):Math.PI*.4;
     // 팔을 옆으로 쭉 뻗은 쪽 = 가고 싶은 길 (좁은 교실용: 몸은 제자리, 팔로만 좌우)
     const side=(S,Wr)=>{ if(!vis(p,S,Wr)) return 0; const s0=PX(p[S]), w0=PX(p[Wr]), hx=w0.x-sh.x; return (Math.abs(w0.x-s0.x)>.75*sw&&Math.abs(hx)>1.1*sw&&Math.abs(w0.y-s0.y)<1.4*sw)?Math.sign(hx):0; };
