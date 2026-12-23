@@ -100,7 +100,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
     <div class="pick" id="bpick">🖼 배경 <button data-b="auto">자동</button><button data-b="field">들판</button><button data-b="city">네온 도시</button><button data-b="space">우주</button><button data-b="sea">바닷속</button></div>
   </div>
   <div id="board" class="hide"></div>
-  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="zombie.html?v=5">🧟 좀비 게임</a></div>
+  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="zombie.html?v=6">🧟 좀비 게임</a></div>
   <div id="status">카메라를 켜는 중…</div>
 </div>
 <div id="setp" class="hide"><div>
@@ -351,7 +351,7 @@ const REG={ name:'플레이어 정하기',
       else { cx.save(); cx.globalAlpha=.35; fitto(x,H()*.9,H()*.16,'#ffffff',{dark:'#8a94b8'}); cx.restore(); txt((j+1)+'번',x,H()*.5,H()*.04,'#fff','#8a94b8'); } }
     this.cand.forEach(o=>{ if(o.h>.1&&PL.length<WANT){ const j=PL.length; txt('손 들고 있어요 '+Math.min(100,Math.round(o.h/1.2*100))+'%',W()*(j+.5)/WANT,H()*.58,H()*.03,'#ffe066'); } });
     if(PL.length&&!this.done) txt(`${WANT}명 중 ${PL.length}명 정했어요 · 다 안 오면 다음 ▶ 누르면 이대로 시작`,W()/2,ty+H()*.13,H()*.038,'#fff');
-    else if(!PL.length) txt(AUTO?(this.cand.length?`지금 ${Math.min(WANT,this.cand.length)}명 보여요 · 이대로 하려면 다음 ▶`:(CAMUP?'머리부터 가슴까지 보이면 돼요':'머리부터 무릎까지 보이게 서면 제일 좋아요')):'카메라 앞에 서서 두 손을 2초 들어요',W()/2,ty+H()*.13,H()*.038,'#fff');
+    else if(!PL.length) txt(AUTO?(this.cand.length?`지금 ${Math.min(WANT,this.cand.length)}명 보여요 · 이대로 하려면 다음 ▶`:(CAMUP?'머리부터 가슴까지 보이면 돼요 · 안 잡히면 한 걸음 뒤로':'머리부터 무릎까지 보이게 서면 제일 좋아요')):'카메라 앞에 서서 두 손을 2초 들어요',W()/2,ty+H()*.13,H()*.038,'#fff');
     const tip=[...PL,...this.cand].map(spot).find(Boolean)||(this.few>4?'옆 친구랑 어깨가 안 겹치게 서 봐요 ↔':''); if(tip) txt(tip,W()/2,ty+H()*.2,H()*.042,'#ffe066','#c2410c'); } };
 function beginReg(after){ GEN++; RW.clear(); curG=REG; REG.after=after; $('#title').textContent=REG.name; show(true); chips(); REG.start(); }
 // ---------- 그림 도구 ----------
@@ -428,7 +428,7 @@ const topY=(y,s)=>Math.max(y,pipBot()+s*.62+H()*.014);
 function dodge(x0,x1,y){ const r=pipR(); if(!(x1>r.x-8&&x0<r.x+r.w+8&&y+H()*.1>r.y-8&&y<r.y+r.h+8)) return y; return r.y<H()*.5?r.y+r.h+H()*.015:r.y-H()*.115; }
 function pip(){ const {w,h,x,y}=pipR(); cx.save(); rr(x-4,y-4,w+8,h+8,12); cx.fillStyle='#1e2b55'; cx.fill(); rr(x,y,w,h,9); cx.clip();
   if(vid.readyState>=2&&!DEMO){ if(MIR){ cx.translate(x+w,y); cx.scale(-1,1); cx.drawImage(vid,0,0,w,h); const r=ART.ratio(); cx.setTransform(r,0,0,r,0,0); } else cx.drawImage(vid,x,y,w,h); } else { cx.fillStyle='#2b3b6e'; cx.fillRect(x,y,w,h); }
-  ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,16,'#fff',DARK[i%4]); });
+  ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,Math.max(16,H()*.024),'#fff',DARK[i%4]); });
   cx.restore(); if(!ALL.length) txt('카메라 앞에 서 주세요',x+w/2,y+h/2,15); }
 // 게임 중 안 보이는 번호: 그 번호는 비워 두고 카메라 밑에 알려 줘요 (원래 자리로 돌아오면 다시 붙음)
 function missHint(){ if(!PL.length||!curG||curG===REG||curG.isResult||curG.isEnd||DEMO) return; const r=pipR(), ms=PL.map((o,i)=>o.miss>.8?nm(i):null).filter(Boolean); const lo=ms.length?[]:PL.map((o,i)=>{ const p=rawSrc[i]; o.lo=p&&!T[i].down&&CAM.tooLow(p)?(o.lo||0)+1:0; return o.lo>60?nm(i):null; }).filter(Boolean); if(lo.length) txt(lo.join('·')+' 너무 가까워요 · 반걸음 뒤로',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.028,'#ffd43b'); if(ms.length) txt(ms.join('·')+' 안 보여요 · 원래 자리에서 카메라 보기',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.026,'#ff8787'); }

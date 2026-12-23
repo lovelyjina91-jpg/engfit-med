@@ -84,7 +84,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
     
   </div>
   <div id="board" class="hide"></div>
-  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="move.html?v=5">🏃 무브 게임</a></div>
+  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="move.html?v=6">🏃 무브 게임</a></div>
   <div id="status">카메라를 켜는 중…</div>
 </div>
 <div id="setp" class="hide"><div>
@@ -333,7 +333,7 @@ const REG={ name:'플레이어 정하기',
       else { cx.save(); cx.globalAlpha=.35; fitto(x,H()*.9,H()*.16,'#ffffff',{dark:'#8a94b8'}); cx.restore(); txt((j+1)+'번',x,H()*.5,H()*.04,'#fff','#8a94b8'); } }
     this.cand.forEach(o=>{ if(o.h>.1&&PL.length<WANT){ const j=PL.length; txt('손 들고 있어요 '+Math.min(100,Math.round(o.h/1.2*100))+'%',W()*(j+.5)/WANT,H()*.58,H()*.03,'#ffe066'); } });
     if(PL.length&&!this.done) txt(`${WANT}명 중 ${PL.length}명 정했어요 · 다 안 오면 다음 ▶ 누르면 이대로 시작`,W()/2,ty+H()*.13,H()*.038,'#fff');
-    else if(!PL.length) txt(AUTO?(this.cand.length?`지금 ${Math.min(WANT,this.cand.length)}명 보여요 · 이대로 하려면 다음 ▶`:(CAMUP?'머리부터 가슴까지 보이면 돼요':'머리부터 무릎까지 보이게 서면 제일 좋아요')):'카메라 앞에 서서 두 손을 2초 들어요',W()/2,ty+H()*.13,H()*.038,'#fff');
+    else if(!PL.length) txt(AUTO?(this.cand.length?`지금 ${Math.min(WANT,this.cand.length)}명 보여요 · 이대로 하려면 다음 ▶`:(CAMUP?'머리부터 가슴까지 보이면 돼요 · 안 잡히면 한 걸음 뒤로':'머리부터 무릎까지 보이게 서면 제일 좋아요')):'카메라 앞에 서서 두 손을 2초 들어요',W()/2,ty+H()*.13,H()*.038,'#fff');
     const tip=[...PL,...this.cand].map(spot).find(Boolean)||(this.few>4?'옆 친구랑 어깨가 안 겹치게 서 봐요 ↔':''); if(tip) txt(tip,W()/2,ty+H()*.2,H()*.042,'#ffe066','#c2410c'); } };
 function beginReg(after){ GEN++; RW.clear(); curG=REG; REG.after=after; $('#title').textContent=REG.name; show(true); chips(); REG.start(); }
 // ---------- 그림 도구 ----------
@@ -360,7 +360,7 @@ const topY=(y,s)=>Math.max(y,pipBot()+s*.62+H()*.014);
 function dodge(x0,x1,y){ const r=pipR(); if(!(x1>r.x-8&&x0<r.x+r.w+8&&y+H()*.1>r.y-8&&y<r.y+r.h+8)) return y; return r.y<H()*.5?r.y+r.h+H()*.015:r.y-H()*.115; }
 function pip(){ const {w,h,x,y}=pipR(); cx.save(); rr(x-4,y-4,w+8,h+8,12); cx.fillStyle='#1e2b55'; cx.fill(); rr(x,y,w,h,9); cx.clip();
   if(vid.readyState>=2&&!DEMO){ if(MIR){ cx.translate(x+w,y); cx.scale(-1,1); cx.drawImage(vid,0,0,w,h); const r=ART.ratio(); cx.setTransform(r,0,0,r,0,0); } else cx.drawImage(vid,x,y,w,h); } else { cx.fillStyle='#2b3b6e'; cx.fillRect(x,y,w,h); }
-  ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,16,'#fff',DARK[i%4]); });
+  ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,Math.max(16,H()*.024),'#fff',DARK[i%4]); });
   cx.restore(); if(!ALL.length) txt('카메라 앞에 서 주세요',x+w/2,y+h/2,15); }
 // 게임 중 안 보이는 번호: 그 번호는 비워 두고 카메라 밑에 알려 줘요 (원래 자리로 돌아오면 다시 붙음)
 function missHint(){ if(!PL.length||!curG||curG===REG||curG.isResult||curG.isEnd||DEMO) return; const r=pipR(), ms=PL.map((o,i)=>o.miss>.8?nm(i):null).filter(Boolean); const lo=ms.length?[]:PL.map((o,i)=>{ const p=rawSrc[i]; o.lo=p&&!T[i].down&&CAM.tooLow(p)?(o.lo||0)+1:0; return o.lo>60?nm(i):null; }).filter(Boolean); if(lo.length) txt(lo.join('·')+' 너무 가까워요 · 반걸음 뒤로',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.028,'#ffd43b'); if(ms.length) txt(ms.join('·')+' 안 보여요 · 원래 자리에서 카메라 보기',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.026,'#ff8787'); }
@@ -491,7 +491,7 @@ G.zrun={ name:'좀비 탈출', dur:85, unit:'점', rankY:.29, scores(){ return t
       const zy=H()*(1.14-(1-Math.max(0,P.gap))*.3); for(let k=0;k<3;k++) zombie(x0+w*(.22+k*.28),zy+Math.sin(now()*3+k)*H()*.01,H()*.09,{walk:now()*6+k,shirt:ZSH[k],near:Math.max(0,1-P.gap/.5)});
       if(P.gap<.25){ cx.fillStyle=`rgba(255,0,0,${.12+.1*Math.sin(now()*10)})`; cx.fillRect(x0,0,w,H()); }
       const sb=Math.min(w*.8,Math.max(w*.3,H()*.24)), sx=n>2?x0+(w-sb)/2:x0+w*.03, sy=dodge(sx,sx+sb,H()*.1); rr(sx,sy,sb,H()*.09,16); cx.fillStyle='rgba(30,43,85,.85)'; cx.fill(); txt(`⭐ ${Math.floor(P.score)}`,sx+sb/2,sy+H()*.045,H()*.05,'#ffe066');
-      const gw=sb, gx=sx; rr(gx,sy+H()*.1,gw,H()*.025,8); cx.fillStyle='rgba(0,0,0,.4)'; cx.fill(); rr(gx,sy+H()*.1,Math.max(4,gw*Math.max(0,P.gap)),H()*.025,8); cx.fillStyle=P.gap<.25?'#ff6b6b':P.gap<.5?'#ffd43b':'#69db7c'; cx.fill(); txt('🧟 좀비와 거리',gx+gw/2,sy+H()*.14,H()*.022);
+      const gw=sb, gx=sx; rr(gx,sy+H()*.1,gw,H()*.025,8); cx.fillStyle='rgba(0,0,0,.4)'; cx.fill(); rr(gx,sy+H()*.1,Math.max(4,gw*Math.max(0,P.gap)),H()*.025,8); cx.fillStyle=P.gap<.25?'#ff6b6b':P.gap<.5?'#ffd43b':'#69db7c'; cx.fill(); txt('🧟 좀비와 거리',gx+gw/2,sy+H()*.142,H()*.028);
       cx.restore(); } divide();
     spookyFX(); if(this.go<0) howTo('🧟 좀비 탈출 하는 방법 · 지금 연습해 봐요!',[['🏃','제자리에서 빨리 달리기 = 좀비한테서 멀어져요'],['👈👉',ARMS],['🍬','같은 길의 사탕 +10점 · 🪦 묘비는 피해요'],['🦇','박쥐가 오면 쏙 앉기! +20점']]); else countdown(this.go); } };
 // 3) 좀비 몰래 지나가기 — 좀비가 잘 때 달리고, 눈 뜨면 얼음! 집까지 가면 탈출 성공 (계속 반복)
