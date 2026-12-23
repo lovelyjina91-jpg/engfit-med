@@ -5,7 +5,7 @@ export function makeTwist(X) { // X = {cx,W,H,now,txt,sfx,DIFF(get)}
   const K = { x2: ['✖2 더블 타임!', '점수가 두 배'], fast: ['⚡ 번개 속도!', '모든 게 빨라져요'], fog: ['🌫 안개 주의!', '안개 사이로 잘 봐요'], flip: ['🪞 거울 손!', '손이 반대로 움직여요'], tilt: ['🌊 흔들 화면!', '화면이 출렁출렁'] };
   const SET = [['x2'], ['x2', 'fast', 'fog'], ['x2', 'fast', 'fog', 'flip', 'tilt'], ['x2', 'fast', 'fog', 'flip', 'tilt']];
   const FIRST = [26, 17, 11, 7], GAP = [26, 17, 11, 7], DUR = 9;
-  const NONE = ['stretch', 'cool', 'tele', 'haunt', 'zcoaster', 'sneak', 'freeze'], CALM = ['memo', 'frog', 'fish', 'boss', 'tug'], HAND = ['slice', 'mole', 'balloon', 'rhythm', 'word', 'wipe', 'zpunch'];
+  const NONE = ['stretch', 'cool', 'tele', 'haunt', 'zcoaster', 'sneak', 'freeze'], CALM = ['memo', 'frog', 'fish', 'boss', 'tug', 'zcandle', 'zmirror', 'zwisp', 'zhatch', 'zship'], HAND = ['slice', 'mole', 'balloon', 'rhythm', 'word', 'wipe', 'zpunch'];
   let tw = null, cd = 20, last = '', key = '', snap = null;
   const arr = g => Array.isArray(g.score) ? { n: g.score.length, get: j => g.score[j], set: (j, v) => { g.score[j] = v; } } : Array.isArray(g.pl) && g.pl[0] && 'score' in g.pl[0] ? { n: g.pl.length, get: j => g.pl[j].score, set: (j, v) => { g.pl[j].score = v; } } : null;
   const can = (k, g) => k === 'x2' ? !!arr(g) : k === 'fast' ? true : CALM.includes(key) ? false : k === 'flip' ? HAND.includes(key) : true;
