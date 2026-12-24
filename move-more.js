@@ -58,7 +58,7 @@ export function makeMore(X) {
   // 3) 찌릿찌릿 미로 — 손을 천천히 움직여 길 밖으로 안 나가기
   G.maze = { name: '찌릿찌릿 미로', dur: 85, unit: '점', scores() { return this.score; },
     start() { this.s = four(() => ({ u: 0, h: -1, hold: 0, zap: 0, done: 0, k: 1 })); this.mk(1); begin(this, '찌릿찌릿 미로! 아래 동그라미에 손을 대고, 빛나는 길을 따라 천천히 위로 올라가요. 길 밖으로 나가면 찌릿해요!', 7000); },
-    mk(seed) { this.seed = seed; const a = R() * 7, b = 1.1 + R() * .5 + Math.min(1.2, seed * .16); this.f = u => .5 + Math.sin(a + u * Math.PI * 2 * b) * .3 * Math.min(1, u * 5 + .25); this.rw = Math.max(.05, .072 - seed * .003); },
+    mk(seed) { this.seed = seed; const a = R() * 7, b = 1.1 + R() * .5 + Math.min(1.2, seed * .16); this.f = u => .5 + Math.sin(a + u * Math.PI * 2 * b) * .3 * Math.min(1, u * 5 + .25); this.rw = Math.max(.05, .072 - seed * .003) * Math.pow(X.gain ? X.gain() : 1, .3); },
     pt(j, u) { const P = pan(j); return { x: P.x0 + P.w * this.f(u), y: H() * (.86 - u * .47) }; },
     update(dt) { if (!live(this)) return; const n = nP(); for (let j = 0; j < n; j++) { const S = this.s[j], hs = myHands(j); S.zap = Math.max(0, S.zap - dt); if (S.done > 0) { S.done -= dt; if (S.done <= 0) { S.u = 0; S.h = -1; } continue; } if (S.zap > 0 || !hs) continue; const rw = H() * this.rw * (n > 2 ? .92 : 1) * (.85 + X.SENS * .15);
         if (S.h < 0) { const q = this.pt(j, 0), k = hs.findIndex(h => h && dist(h, q) < rw * 1.5); if (k >= 0) { S.hold += dt; if (S.hold > .3) { S.h = k; S.hold = 0; S.u = .001; sfx.tick(); } } else S.hold = 0; continue; }

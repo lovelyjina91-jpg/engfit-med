@@ -100,13 +100,13 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
     <div class="pick" id="bpick">🖼 배경 <button data-b="auto">자동</button><button data-b="field">들판</button><button data-b="city">네온 도시</button><button data-b="space">우주</button><button data-b="sea">바닷속</button></div>
   </div>
   <div id="board" class="hide"></div>
-  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="zombie.html?v=5">🧟 좀비 게임</a></div>
+  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="zombie.html?v=6">🧟 좀비 게임</a></div>
   <div id="status">카메라를 켜는 중…</div>
 </div>
 <div id="setp" class="hide"><div>
     <h2>⚙️ 설정</h2>
-    <div class="row"><select id="camSel"></select><button id="bMir">↔ 좌우 반전</button><button id="bAcc">🎯 인식: 정확</button><button id="bSens"></button><button id="bAuto"></button></div>
-    <p>동작을 잘 못 알아보면 <b>민감도: 높음</b>으로 바꾸고, 머리부터 무릎까지 보이게 서요. 구경하는 친구가 많으면 시작 방법을 <b>손 들기</b>로 바꿔요.</p>
+    <div class="row"><select id="camSel"></select><button id="bMir">↔ 좌우 반전</button><button id="bAcc">🎯 인식: 정확</button><button id="bSens"></button><button id="bAuto"></button><button id="bCam"></button><button id="bRoom"></button></div>
+    <p>동작을 잘 못 알아보면 <b>민감도: 높음</b>으로 바꿔요. 카메라가 칠판 위에 있으면 아래로 조금 숙여서 <b>머리부터 가슴까지</b> 꼭 보이게 해요. <b>좁은 교실</b>로 두면 팔을 조금만 뻗어도 돼요. 구경하는 친구가 많으면 시작 방법을 <b>손 들기</b>로 바꿔요.</p>
   <div id="names">이름 <input maxlength="6" placeholder="1P"><input maxlength="6" placeholder="2P"><input maxlength="6" placeholder="3P"><input maxlength="6" placeholder="4P"><span style="font-size:1.6vh">(왼쪽부터 1P)</span></div>
     <p><b>📝 영어 단어 펀치에 나올 단어</b><br>한 줄에 하나씩 <b>apple=사과</b> 처럼 적어요. 4개 이상 적으면 이 단어로만 나와요. 비워 두면 난이도에 맞는 기본 단어가 나와요.</p>
     <textarea id="wtext" placeholder="apple=사과&#10;brave=용감한"></textarea><div id="winfo" style="font-size:1.8vh"></div>
@@ -116,7 +116,8 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 import { makeFear, FEAR_NAMES } from "./move-fear.js?v=5";
 import { makeTwist } from "./move-twist.js?v=5";
 import { makeArt } from "./move-art.js?v=5";
-import { makeMore } from "./move-more.js?v=4";
+import { makeCam } from "./move-cam.js?v=6";
+import { makeMore } from "./move-more.js?v=6";
 const AUD = {"intro":"mv44308a93a5b1","start":"mv200fd741d1ab","stop":"mvbbe80549eaf5","st_up":"mv7dc2aa1f00d7","st_right":"mv18d6d20c44f4","st_left":"mv0b03cbbf1108","st_plane":"mv29668882a8f7","st_hands":"mv2e7ca3eea8ef","mg_rule":"mv33ce8cdb4df2","mg_song":"mv80c5863cac7d","mg_song2":"mv383c12efafe0","mg_caught":"mved9d48992fc5","mg_win":"mva4247c733c55","end":"mvf1f6078f93d8","rn_rule":"mvsq1215run01","rp_rule":"mvsq1215sqt01","jl_rule":"mv7b328b0f99c2","go2":"mv6b127501e7b0","ml_rule":"mvca714f0cf971","wl_rule":"mv91408aa81cf0","rh_rule":"mvb963d9a2b7f7","wl_pass":"mv5a6f7a510679","wl_fail":"mvaab167463044"};
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), cx = cv.getContext('2d'), vid = $('#vid');
@@ -203,7 +204,7 @@ function detSrc(){ try{ if(!LC){ LC=document.createElement('canvas'); LC.width=3
 // 얼굴(코 + 눈)이 또렷하고, 한쪽 이상 어깨(앉아서 가려지면 양쪽 귀)가 보이고, 얼굴이 어깨 위에 알맞은 거리로 있고, 너무 작지 않아야 사람으로 쳐요
 function realPerson(p){ if(!p||!p[0]||p[0].v<.5) return false; if(!((p[2]&&p[2].v>.5)||(p[5]&&p[5].v>.5))) return false;
   const n=PX(p[0]);
-  if(p[11]&&p[12]&&Math.max(p[11].v,p[12].v)>.5&&Math.min(p[11].v,p[12].v)>.15){ const a=PX(p[11]), b=PX(p[12]), w=dist(a,b), sy=(a.y+b.y)/2, up=(sy-n.y)/Math.max(w,.001); return w>.035&&up>.15&&up<1.6&&Math.abs(n.x-(a.x+b.x)/2)<w*.9; }
+  if(p[11]&&p[12]&&Math.max(p[11].v,p[12].v)>.5&&Math.min(p[11].v,p[12].v)>.15){ const a=PX(p[11]), b=PX(p[12]), w=dist(a,b), sy=(a.y+b.y)/2, up=(sy-n.y)/Math.max(w,.001); return w>(CAMUP?.026:.035)&&up>(CAMUP?.03:.15)&&up<1.6&&Math.abs(n.x-(a.x+b.x)/2)<w*.9; }
   if(p[7]&&p[8]&&p[7].v>.4&&p[8].v>.4){ const e=dist(PX(p[7]),PX(p[8])); return e>.018&&Math.abs(n.y-(p[7].y+p[8].y)/2)<e*.8; }
   return false; }
 // 이미 게임하는 아이는 잠깐 고개를 돌리거나 옆 친구에게 어깨가 가려져도 계속 그 아이로 봐요
@@ -235,11 +236,12 @@ function wristAt(p,k){ const S=p[11+k], E=p[13+k], Wr=p[15+k]; if(Wr&&Wr.v>.3) r
 const T=[0,1,2,3].map(()=>({cx0:null,base:null,down:0,downT:-9,upT:-9,squats:0,sq:0,en:0,prev:null,seen:0}));
 // 앉았다 일어나기: 어깨가 서 있을 때 높이(base)보다 어깨너비의 0.35배 넘게 내려가면 '앉음', 0.15배 안으로 돌아오면 1번
 const SQ_DN=.25, SQ_UP=.12;
-function track(dt){ for(let j=0;j<4;j++){ const p=raw[j], tr=T[j]; if(!SH(p)){ tr.seen=0; tr.hands=null; continue; } tr.seen=1;
+function track(dt){ for(let j=0;j<4;j++){ const p=raw[j], tr=T[j]; if(!SH(p)){ tr.hands=null; if(PL[j]&&!CLASSIC()&&CAM.sunk(j)){ tr.seen=1; tr.sq=Math.max(tr.sq||0,.6); if(!tr.down){ tr.down=1; tr.downT=now(); } } else tr.seen=0; continue; } tr.seen=1;
     const ls=PX(p[11]), rs=PX(p[12]), sw=Math.max(.03,dist(ls,rs)), sh=mid(ls,rs);
     if(tr.cx0==null) tr.cx0=sh.x; if(tr.base==null) tr.base=sh.y; tr.dx=(sh.x-tr.cx0)/sw;
     tr.sw=tr.sw?tr.sw*.9+sw*.1:sw; const nv=p[0]&&p[0].v>.5, ny=nv?p[0].y:null; if(tr.baseN==null&&nv) tr.baseN=ny; // 어깨너비는 천천히 따라가게(몸을 틀어도 덜 흔들림)
     let dy=(sh.y-tr.base)/tr.sw; if(dy>.08&&nv&&tr.baseN!=null) dy=Math.max(dy,(dy+(ny-tr.baseN)/tr.sw)/2); // 어깨가 내려갈 때 얼굴도 같이 내려가면 더 잘 인정 (고개만 숙이면 안 됨)
+    if(PL.length&&!CLASSIC()) dy=CAM.drop(j,dy,sw,tr,dt,sh.y);
     tr.sq=Math.max(0,dy);
     if(!tr.down){ if(dy>SQ_DN/SENS){ tr.down=1; tr.downT=now(); } else if(dy<.15){ const a=dy<-.15?.2:.05; tr.base+=(sh.y-tr.base)*a; if(nv) tr.baseN+=(ny-tr.baseN)*a; } } // 서 있을 때만 기준 높이 맞춤
     else if(dy<SQ_UP){ tr.down=0; tr.squats++; tr.upT=now(); } else if(now()-tr.downT>6){ tr.base=sh.y; tr.baseN=ny; tr.down=0; } // 6초 넘게 '앉음'이면 자리를 옮긴 것으로 보고 기준 다시
@@ -247,7 +249,7 @@ function track(dt){ for(let j=0;j<4;j++){ const p=raw[j], tr=T[j]; if(!SH(p)){ t
     if(tr.fn!==FN){ const et=Math.max(.008,Math.min(.25,now()-(tr.et||0))), q=(1/30)/et, nf=q<1?Math.sqrt(q):q; tr.fn=FN; tr.et=now(); let e=0; if(tr.prev){ let c=0; [0,13,14,15,16,25,26,27,28].forEach(k=>{ if(p[k].v>.5){ e+=dist(PX(p[k]),tr.prev[k])/sw; c++; } }); e=c?e/c*7*nf:0; } tr.prev=p.map(PX); const a=1-Math.exp(-et/.116); tr.en+=(e-tr.en)*a; } // 보이는 관절만 평균 (발목까지)
     const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x); const wL=wristAt(p,0), wR=wristAt(p,1); tr.armL=wL?ang(ls,wL):Math.PI*.6; tr.armR=wR?ang(rs,wR):Math.PI*.4;
     // 팔을 옆으로 쭉 뻗은 쪽 = 가고 싶은 길 (좁은 교실용: 몸은 제자리, 팔로만 좌우)
-    const side=(s0,w0)=>{ if(!w0) return 0; const hx=w0.x-sh.x; return (Math.abs(w0.x-s0.x)>.62*sw/SENS&&Math.abs(hx)>1.05*sw/Math.sqrt(SENS)&&Math.abs(w0.y-s0.y)<1.3*sw)?Math.sign(hx):0; };
+    const side=(s0,w0)=>{ if(!w0) return 0; const hx=w0.x-sh.x; return ((Math.abs(w0.x-s0.x)>.62*sw/SENS&&Math.abs(hx)>1.05*sw/Math.sqrt(SENS)&&Math.abs(w0.y-s0.y)<1.3*sw)||(NARROW&&Math.sign(w0.x-s0.x)===Math.sign(hx)&&Math.abs(w0.x-s0.x)>.4*sw&&Math.abs(hx)>.9*sw&&Math.abs(w0.y-s0.y)<.7*sw))?Math.sign(hx):0; };
     const a=side(ls,wL)+side(rs,wR), pr=a>0?1:a<0?-1:0; if(pr!==tr.ptR){ tr.ptR=pr; tr.ptT=now(); } if(now()-tr.ptT>.07) tr.pt=pr; if(tr.pt==null) tr.pt=0;
     tr.hands=handPts(p,tr,ls,rs,sw,sh); } }
 // 손 위치: 손목에서 손바닥 쪽으로 조금 늘리고, 몸 중심 기준 '팔 닿는 범위'를 화면 전체로 넓혀서 양 끝까지 닿게
@@ -259,10 +261,10 @@ function handPts(p,tr,ls,rs,sw,sh){ tr.hs=tr.hs||[null,null];
     else if(ev){ const e=PX(p[E]); h={x:e.x+(e.x-s.x)*1.05,y:e.y+(e.y-s.y)*1.05}; }
     if(!h){ if(tr.hs[k]&&now()-tr.hs[k].t<.35) return {x:tr.hs[k].x,y:tr.hs[k].y}; tr.hs[k]=null; return null; }
     const rx=(h.x-sh.x)/sw, ry=(h.y-sh.y)/sw;
-    let x=(.5+rx/(2*RX))*W(), y=((ry+RYT)/(RYT+RYB))*H(); x=Math.max(W()*.02,Math.min(W()*.98,x)); y=Math.max(H()*.03,Math.min(H()*.97,y));
+    const old=CLASSIC(), qx=old||!PL.length?RX:CAM.reach(), qt=old?RYT:RYT-.25, qb=old?RYB:CAM.low(); let x=(.5+rx/(2*qx))*W(), y=((ry+qt)/(qt+qb))*H(); x=Math.max(W()*.02,Math.min(W()*.98,x)); y=Math.max(H()*.03,Math.min(H()*.97,y));
     const o=tr.hs[k]; if(o){ const d=Math.hypot(x-o.x,y-o.y), a=Math.min(1,.45+d/(H()*.18)); x=o.x+(x-o.x)*a; y=o.y+(y-o.y)*a; }
     tr.hs[k]={x,y,t:now()}; return {x,y}; }); }
-function recal(){ T.forEach(t=>{ t.cx0=null; t.base=null; t.baseN=null; t.sw=null; t.down=0; t.squats=0; t.prev=null; }); }
+function recal(){ CAM.reset(); T.forEach(t=>{ t.cx0=null; t.base=null; t.baseN=null; t.sw=null; t.down=0; t.squats=0; t.prev=null; }); }
 const nP=()=>PL.length?PL.length:Math.max(1,Math.min(4,raw.length));
 // ---------- 화면 나누기: 사람 수대로 세로로 쪼개서 각자 자기 칸에서만 (1명이면 화면 전체) ----------
 const pan=j=>{ const w=W()/nP(); return {x0:w*j,w,c:w*(j+.5)}; };
@@ -297,6 +299,9 @@ function smooth(i,p){ const S=SMS[i]||(SMS[i]=[]), t=now(), sw=PL[i].sw, ar=AR()
   return p.map((l,k)=>{ const o=S[k];
     if(l.v>.3||!o){ if(o&&t-o.t<.5){ const d=Math.hypot((l.x-o.x)*ar,l.y-o.y)/sw, a=Math.min(1,.55+d*5); o.x+=(l.x-o.x)*a; o.y+=(l.y-o.y)*a; o.v=Math.max(l.v,o.v*.8); o.t=t; } else S[k]={x:l.x,y:l.y,v:l.v,t}; const q=S[k]; return {x:q.x,y:q.y,v:q.v}; }
     return t-o.t<.3 ? {x:o.x,y:o.y,v:.5} : {x:l.x,y:l.y,v:l.v}; }); }
+// 카메라 자리(칠판 위 · 눈높이)와 교실 넓이: 설정에서 바꿀 수 있어요
+let CAMUP=(()=>{ try{ return localStorage.getItem('mvCam')!=='0'; }catch(e){ return true; } })(), NARROW=(()=>{ try{ return localStorage.getItem('mvRoom')!=='0'; }catch(e){ return true; } })();
+const CAM=makeCam({AR,now,up:()=>CAMUP,narrow:()=>NARROW,nP:()=>nP()}), CLASSIC=()=>curKey==='slice'&&curG===G.slice; // 젤리 싹둑은 예전 인식 그대로
 let FN=0; // 카메라 그림을 새로 읽을 때마다 +1
 function mapPlayers(){ FN++; const t=now(), dt=Math.min(.5,lastDT?t-lastDT:0); lastDT=t;
   if(!PL.length){ raw=ALL; rawSrc=ALL; return; }
@@ -310,7 +315,7 @@ function mapPlayers(){ FN++; const t=now(), dt=Math.min(.5,lastDT?t-lastDT:0); l
     if(di>.8&&(age[k]<.2||(age[k]>2.5&&!(o.miss>2.5&&c.sw/o.sw>.7&&c.sw/o.sw<1.4&&lone(o,k))))) return false;
     return PL.every((q,j)=>j===i||q.miss>1.5||Math.hypot(c.x-q.x,c.y-q.y)/q.sw>=Math.min(.9,di)); });
   rawSrc=PL.map((o,i)=>{ const k=oi[i]; if(k<0){ o.miss+=dt; o.vx=0; return null; } const c=cs[k]; if(o.miss>.3){ T[i].prev=null; SMS[i]=null; o.vx=0; } else if(dt>0) o.vx=o.vx*.7+((c.x-o.x)/dt)*.3; o.miss=0; o.x=c.x; o.y=c.y; o.sw=o.sw*.8+c.sw*.2; return ALL[k]; });
-  raw=rawSrc.map((p,i)=>p&&smooth(i,p));
+  raw=rawSrc.map((p,i)=>{ const q=p&&smooth(i,CLASSIC()?p:CAM.trust(p)); return q&&!CLASSIC()?CAM.rect(i,CAM.fill(i,q)):q; });
   const mine=new Set(oi.filter(k=>k>=0)); OT=cs.map((c,k)=>c&&!mine.has(k)?{x:c.x,y:c.y,sw:c.sw,age:age[k]}:null).filter(Boolean); }
 // 새 플레이어: 들어오면 왼쪽부터 1P, 2P … 로 다시 줄 세움 (손 든 순서와 상관없이 화면 칸과 서 있는 자리가 맞게)
 function addPlayer(c){ PL.push({x:c.x,y:c.y,sw:c.sw,miss:0,vx:0}); OT=OT.filter(o=>Math.hypot(o.x-c.x,o.y-c.y)>.8*c.sw); PL.sort((a,b)=>a.x-b.x); SMS=[]; recal(); mapPlayers(); }
@@ -346,7 +351,7 @@ const REG={ name:'플레이어 정하기',
       else { cx.save(); cx.globalAlpha=.35; fitto(x,H()*.9,H()*.16,'#ffffff',{dark:'#8a94b8'}); cx.restore(); txt((j+1)+'번',x,H()*.5,H()*.04,'#fff','#8a94b8'); } }
     this.cand.forEach(o=>{ if(o.h>.1&&PL.length<WANT){ const j=PL.length; txt('손 들고 있어요 '+Math.min(100,Math.round(o.h/1.2*100))+'%',W()*(j+.5)/WANT,H()*.58,H()*.03,'#ffe066'); } });
     if(PL.length&&!this.done) txt(`${WANT}명 중 ${PL.length}명 정했어요 · 다 안 오면 다음 ▶ 누르면 이대로 시작`,W()/2,ty+H()*.13,H()*.038,'#fff');
-    else if(!PL.length) txt(AUTO?(this.cand.length?`지금 ${Math.min(WANT,this.cand.length)}명 보여요 · 이대로 하려면 다음 ▶`:'머리부터 무릎까지 보이게 서면 제일 좋아요'):'카메라 앞에 서서 두 손을 2초 들어요',W()/2,ty+H()*.13,H()*.038,'#fff');
+    else if(!PL.length) txt(AUTO?(this.cand.length?`지금 ${Math.min(WANT,this.cand.length)}명 보여요 · 이대로 하려면 다음 ▶`:(CAMUP?'머리부터 가슴까지 보이면 돼요 · 안 잡히면 한 걸음 뒤로':'머리부터 무릎까지 보이게 서면 제일 좋아요')):'카메라 앞에 서서 두 손을 2초 들어요',W()/2,ty+H()*.13,H()*.038,'#fff');
     const tip=[...PL,...this.cand].map(spot).find(Boolean)||(this.few>4?'옆 친구랑 어깨가 안 겹치게 서 봐요 ↔':''); if(tip) txt(tip,W()/2,ty+H()*.2,H()*.042,'#ffe066','#c2410c'); } };
 function beginReg(after){ GEN++; RW.clear(); curG=REG; REG.after=after; $('#title').textContent=REG.name; show(true); chips(); REG.start(); }
 // ---------- 그림 도구 ----------
@@ -423,10 +428,10 @@ const topY=(y,s)=>Math.max(y,pipBot()+s*.62+H()*.014);
 function dodge(x0,x1,y){ const r=pipR(); if(!(x1>r.x-8&&x0<r.x+r.w+8&&y+H()*.1>r.y-8&&y<r.y+r.h+8)) return y; return r.y<H()*.5?r.y+r.h+H()*.015:r.y-H()*.115; }
 function pip(){ const {w,h,x,y}=pipR(); cx.save(); rr(x-4,y-4,w+8,h+8,12); cx.fillStyle='#1e2b55'; cx.fill(); rr(x,y,w,h,9); cx.clip();
   if(vid.readyState>=2&&!DEMO){ if(MIR){ cx.translate(x+w,y); cx.scale(-1,1); cx.drawImage(vid,0,0,w,h); const r=ART.ratio(); cx.setTransform(r,0,0,r,0,0); } else cx.drawImage(vid,x,y,w,h); } else { cx.fillStyle='#2b3b6e'; cx.fillRect(x,y,w,h); }
-  ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,16,'#fff',DARK[i%4]); });
+  ALL.forEach(p=>{ const i=PL.length?rawSrc.indexOf(p):ALL.indexOf(p); if(i<0){ cx.strokeStyle='rgba(200,205,220,.55)'; cx.lineWidth=2; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); return; } cx.strokeStyle=COLORS[i%4]; cx.lineWidth=3; [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(([a,b])=>{ if(vis(p,a,b)){ cx.beginPath(); cx.moveTo(x+p[a].x*w,y+p[a].y*h); cx.lineTo(x+p[b].x*w,y+p[b].y*h); cx.stroke(); } }); if(vis(p,0)) txt(i+1,x+p[0].x*w,y+p[0].y*h-12,Math.max(16,H()*.024),'#fff',DARK[i%4]); });
   cx.restore(); if(!ALL.length) txt('카메라 앞에 서 주세요',x+w/2,y+h/2,15); }
 // 게임 중 안 보이는 번호: 그 번호는 비워 두고 카메라 밑에 알려 줘요 (원래 자리로 돌아오면 다시 붙음)
-function missHint(){ if(!PL.length||!curG||curG===REG||curG.isResult||curG.isEnd||DEMO) return; const r=pipR(), ms=PL.map((o,i)=>o.miss>.8?nm(i):null).filter(Boolean); if(ms.length) txt(ms.join('·')+' 안 보여요 · 원래 자리에서 카메라 보기',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.026,'#ff8787'); }
+function missHint(){ if(!PL.length||!curG||curG===REG||curG.isResult||curG.isEnd||DEMO) return; const r=pipR(), ms=PL.map((o,i)=>o.miss>.8?nm(i):null).filter(Boolean); const lo=ms.length?[]:PL.map((o,i)=>{ const p=rawSrc[i]; o.lo=p&&!T[i].down&&CAM.tooLow(p)?(o.lo||0)+1:0; return o.lo>60?nm(i):null; }).filter(Boolean); if(lo.length) txt(lo.join('·')+' 너무 가까워요 · 반걸음 뒤로',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.028,'#ffd43b'); if(ms.length) txt(ms.join('·')+' 안 보여요 · 원래 자리에서 카메라 보기',r.x+r.w/2,r.y<H()*.5?r.y+r.h+H()*.024:r.y-H()*.03,H()*.026,'#ff8787'); }
 let shake=0, parts=[], pops=[];
 function burst(x,y,c,n=16,sp=1){ for(let i=0;i<n;i++){ const a=Math.random()*7, v=(Math.random()*.6+.4)*H()*sp; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-H()*.3,t:.8,c,r:H()*(.008+Math.random()*.01)}); } }
 function stepParts(dt){ parts.forEach(p=>{ p.vy+=H()*1.6*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.t-=dt; }); parts=parts.filter(p=>p.t>0); parts.forEach(p=>{ cx.globalAlpha=Math.min(1,p.t*2); ART.spark(p.x,p.y,p.r*1.4,p.c); }); cx.globalAlpha=1; }
@@ -570,7 +575,7 @@ G.freeze={ name:'해바라기 얼음', dur:90, unit:'', rankY:null, scores(){ re
 function poseOK(p,k){ if(!SH(p)||!p[0]||p[0].v<.3) return false; const lw=wristAt(p,0), rw=wristAt(p,1); if(!lw||!rw) return false;
   const ls=PX(p[11]), rs=PX(p[12]), w=dist(ls,rs), sh=mid(ls,rs), no=PX(p[0]), wm=mid(lw,rw), up=lw.y<no.y&&rw.y<no.y, up2=lw.y<sh.y-.25*w&&rw.y<sh.y-.25*w, ln=.42/SENS;
   if(k==='up') return up; if(k==='right') return up2&&(wm.x-sh.x)>ln*w; if(k==='left') return up2&&(wm.x-sh.x)<-ln*w;
-  if(k==='plane') return Math.abs(lw.y-sh.y)<.85*w&&Math.abs(rw.y-sh.y)<.85*w&&Math.abs(lw.x-rw.x)>2.15*w; if(k==='hands') return up&&dist(lw,rw)<.95*w; return false; }
+  if(k==='plane') return (NARROW&&CAM.wing(p))||Math.abs(lw.y-sh.y)<.85*w&&Math.abs(rw.y-sh.y)<.85*w&&Math.abs(lw.x-rw.x)>2.15*w; if(k==='hands') return up&&dist(lw,rw)<.95*w; return false; }
 G.stretch={ name:'쭉쭉 스트레칭', dur:60, steps:[['up','st_up','🙌 만세! 양손 위로 쭉'],['right','st_right','👉 오른쪽으로 기울이기'],['left','st_left','👈 왼쪽으로 기울이기'],['plane','st_plane','✈️ 양팔 펴서 비행기'],['hands','st_hands','👏 머리 위 손뼉']],
   start(){ this.i=-1; this.next(); }, next(){ this.i=(this.i+1)%this.steps.length; this.t0=now(); this.hold=[0,0,0,0]; this.star=[0,0,0,0]; play(this.steps[this.i][1]); },
   update(dt){ const [k]=this.steps[this.i], n=nP(); for(let j=0;j<n;j++){ const p=raw[j]; if(p&&poseOK(p,k)) this.hold[j]+=dt; else this.hold[j]=Math.max(0,this.hold[j]-dt*.6); if(this.hold[j]>=3&&!this.star[j]){ this.star[j]=1; sfx.win(); burst(W()*(j+.5)/n,H()*.45,COLORS[j],30); } }
@@ -681,24 +686,26 @@ G.pose={ name:'포즈 빨리빨리', dur:80, unit:'점', rankY:.42, rankFix:true
 // 10) 무릎 북치기 — 제자리에서 무릎을 번갈아 들면 북이 둥! (레벨이 오르면 무릎을 조금 더 높이)
 G.knee={ name:'무릎 북치기', dur:70, unit:'번', scores(){ return this.cnt; },
   start(){ this.go=-1; this.cnt=[0,0,0,0]; this.st=[0,1,2,3].map(()=>({b:[0,0],up:[0,0],last:-1,hit:0,seen:0})); recal();
-    Promise.all([speak('무릎 북치기! 제자리에서 무릎을 번갈아 높이 들어서 북을 쳐요. 왼쪽 오른쪽 번갈아 들어야 점수가 올라가요. 무릎이 화면에 보이게 조금 뒤로 서요!'),wait(6500)]).then(()=>{ if(curG===this){ this.go=now(); play('start'); } }); },
+    Promise.all([speak('무릎 북치기! 제자리에서 무릎을 번갈아 높이 들어서 북을 쳐요. 왼쪽 오른쪽 번갈아 들어야 점수가 올라가요. 무릎이 카메라에 안 보이면, 두 손을 번갈아 위아래로 북 치듯 둥둥 해도 돼요!'),wait(7500)]).then(()=>{ if(curG===this){ this.go=now(); play('start'); } }); },
   need(){ return Math.max(.42,.64-((this.lv||1)-1)*.03); },
   update(dt){ const st=this.go>0&&now()-this.go>3, n=nP(); lvl(this,Math.max(...this.cnt.slice(0,n)),25);
     for(let j=0;j<n;j++){ const p=raw[j], S=this.st[j]; S.hit=Math.max(0,S.hit-dt); S.seen=0; if(!SH(p)) continue; const sw=Math.max(.03,dist(PX(p[11]),PX(p[12])));
       [[23,25],[24,26]].forEach(([hp,kn],k)=>{ if(!vis(p,hp,kn)) return; S.seen=1; const r=(PX(p[kn]).y-PX(p[hp]).y)/sw; // 엉덩이~무릎 높이 차이 (서 있을 때 가장 큼)
         S.b[k]=(!S.b[k]||r>S.b[k])?r:S.b[k]*.998+r*.002;
         if(!S.up[k]&&r<S.b[k]*this.need()){ S.up[k]=1; if(st&&S.last!==k){ S.last=k; this.cnt[j]++; S.hit=.25; sfx.punch(); if(this.cnt[j]%20===0){ sfx.win(); popup(`${this.cnt[j]}번!`,W()*(j+.5)/n,H()*.3,'#ffe066'); } } }
-        else if(S.up[k]&&r>S.b[k]*(this.need()+.18)) S.up[k]=0; }); } },
+        else if(S.up[k]&&r>S.b[k]*(this.need()+.18)) S.up[k]=0; });
+      // 가까이 서서 무릎이 카메라 밖이면: 두 손을 번갈아 위아래로 → 똑같이 1번
+      S.no=S.seen?0:(S.no||0)+dt; S.hand=S.no>1; if(S.hand){ const a=wristAt(p,0), b=wristAt(p,1); if(a&&b){ const u=(a.y-b.y)/sw, k=u>.42/SENS?0:u<-.42/SENS?1:-1; if(k>=0&&S.hk!==k){ S.hk=k; if(st&&now()-(S.ht||-9)>.16){ S.ht=now(); S.last=k; this.cnt[j]++; S.hit=.25; sfx.punch(); if(this.cnt[j]%20===0){ sfx.win(); popup(`${this.cnt[j]}번!`,W()*(j+.5)/n,H()*.3,'#ffe066'); } } } } } } },
   draw(){ sky(0,0,W(),H(),'#ffa94d','#fff3bf'); cx.fillStyle=GR('#e8590c'); cx.fillRect(0,H()*.82,W(),H()*.18); const n=nP();
     for(let j=0;j<n;j++){ const x=W()*(j+.5)/n, S=this.st[j], s=Math.min(H()*.13,W()/n*.22), dy=H()*.74;
       fitto(x,H()*.84,H()*.15,COLORS[j],{run:this.cnt[j]*1.6,dark:DARK[j],num:nm(j)});
       cx.fillStyle='#c92a2a'; rr(x-s,dy-s*.45,s*2,s*1.0,s*.2); cx.fill(); cx.strokeStyle='#ffd43b'; cx.lineWidth=s*.05; for(let k=0;k<5;k++){ cx.beginPath(); cx.moveTo(x-s+k*s*.5,dy-s*.45); cx.lineTo(x-s+(k+.5)*s*.5,dy+s*.5); cx.stroke(); }
       cx.fillStyle=S.hit>0?'#fff9db':'#e9ecef'; cx.beginPath(); cx.ellipse(x,dy-s*.45,s,s*.28,0,0,7); cx.fill(); cx.stroke();
       if(S.hit>0) txt('둥!',x,dy-s*1.1,s*.55,'#fff',DARK[j]);
-      if(this.go>0&&!S.seen) txt('무릎이 보이게 뒤로!',x,H()*.5,Math.min(H()*.035,W()/n*.07),'#fff',DARK[j]); else if(this.go>0) txt(S.last<0?'무릎 들기!':'반대쪽 무릎!',x,H()*.5,Math.min(H()*.035,W()/n*.07),'#fff',DARK[j]);
+      if(this.go>0&&S.hand) txt(S.last<0?'두 손 번갈아 둥둥!':'반대쪽 손!',x,H()*.5,Math.min(H()*.035,W()/n*.07),'#fff',DARK[j]); else if(this.go>0) txt(S.last<0?'무릎 들기!':'반대쪽 무릎!',x,H()*.5,Math.min(H()*.035,W()/n*.07),'#fff',DARK[j]);
       scoreBox(j,this.cnt[j],H()*.09); }
     divide();
-    if(this.go<0) howTo('🥁 무릎 북치기 · 지금 연습해 봐요!',[['🦵','제자리에서 무릎을 번갈아 높이 들어요'],['🥁','왼쪽·오른쪽 번갈아야 북이 둥!'],['👀','무릎이 화면에 보이게 조금 뒤로 서요'],['⬆️','레벨이 오르면 무릎을 조금 더 높이']]); else countdown(this.go); } };
+    if(this.go<0) howTo('🥁 무릎 북치기 · 지금 연습해 봐요!',[['🦵','제자리에서 무릎을 번갈아 높이 들어요'],['🥁','왼쪽·오른쪽 번갈아야 북이 둥!'],['👐','무릎이 안 보이면 두 손으로 번갈아 북 치듯 둥둥!'],['⬆️','레벨이 오르면 무릎을 조금 더 높이']]); else countdown(this.go); } };
 // 11) 풍선 펑펑 — 올라오는 풍선을 손으로 콕 (금색 30점 · 가시 풍선은 -20)
 G.balloon={ name:'풍선 펑펑', dur:75, unit:'점', scores(){ return this.score; },
   start(){ this.b=[]; this.score=[0,0,0,0]; this.go=-1; this.sp=0; Promise.all([speak('풍선 펑펑! 올라오는 풍선을 손으로 콕 찔러서 터뜨려요. 금색 풍선은 30점, 가시 풍선은 피하세요!'),wait(5000)]).then(()=>{ if(curG===this){ this.go=now(); play('start'); } }); },
@@ -890,7 +897,7 @@ function drawResult(g,sc,rk,n,rec){ sky(0,0,W(),H(),'#4dabf7','#d0ebff'); cx.fil
   if(mode==='course'&&n>1) txt('이번 코스 점수  '+CP.slice(0,n).map((v,j)=>`${nm(j)} ${v}`).join(' · '),W()/2,belowY(H()*.93),H()*.035);
   else txt(mode==='single'?'🔁 한 판 더  ·  다음 ▶ 누르면 처음 화면':'다음 ▶ 누르면 다음 게임',W()/2,belowY(H()*.93),H()*.03); }
 // ---------- 특이한 새 게임 12가지 (move-more.js) ----------
-Object.assign(G,makeMore({cx,W,H,now,T,pan,nP,myHands,clipPan,divide,scoreBox,laneY,topY,pipBot,txt,fitTxt,rr,fitto,burst,popup,sfx,speak,speakEn,wait,play,howTo,countdown,lvl,LVF,sky,hills,GR,nm,COLORS,DARK,recal,poseOK,vis,SH,PX,dist,shuf,wordList,
+Object.assign(G,makeMore({cx,gain:()=>2.1/CAM.reach(),W,H,now,T,pan,nP,myHands,clipPan,divide,scoreBox,laneY,topY,pipBot,txt,fitTxt,rr,fitto,burst,popup,sfx,speak,speakEn,wait,play,howTo,countdown,lvl,LVF,sky,hills,GR,nm,COLORS,DARK,recal,poseOK,vis,SH,PX,dist,shuf,wordList,
   get raw(){ return raw; }, get curG(){ return curG; }, get SENS(){ return SENS; }, get DIFF(){ return DIFF; }, more:()=>MYW.trim()?[]:WORDS[Math.max(0,DIFF-1)].concat(WORDS[DIFF])}));
 // ---------- 진행 ----------
 const COURSE=['stretch','run','word','boss','slice','tug','freeze','cool'];
@@ -928,8 +935,10 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ unlock(); d
 const wInfo=()=>{ const n=parseWords($('#wtext').value).length; $('#winfo').textContent=!$('#wtext').value.trim()?'지금: 기본 단어':n>=4?`지금: 직접 넣은 단어 ${n}개`:`${n}개 읽었어요 · 4개부터 쓸 수 있어요`; };
 $('#wtext').value=MYW; wInfo(); $('#wtext').oninput=()=>{ MYW=$('#wtext').value; try{ localStorage.setItem('mvWords',MYW); }catch(e){} wInfo(); };
 pickSet('#fpick','f',()=>FEAR.level,v=>{ FEAR.level=+v; });
-const setLb=()=>{ $('#bSens').textContent=SENS>1?'🖐 민감도: 높음':'🖐 민감도: 보통'; $('#bAuto').textContent=AUTO?'🧍 시작: 자동 (서 있기만)':'🙌 시작: 손 들기'; }; setLb();
+const setLb=()=>{ $('#bSens').textContent=SENS>1?'🖐 민감도: 높음':'🖐 민감도: 보통'; $('#bAuto').textContent=AUTO?'🧍 시작: 자동 (서 있기만)':'🙌 시작: 손 들기'; $('#bCam').textContent=CAMUP?'📷 카메라: 칠판 위':'📷 카메라: 눈높이'; $('#bRoom').textContent=NARROW?'📏 교실: 좁아요':'📏 교실: 넓어요'; }; setLb();
 $('#bSens').onclick=()=>{ SENS=SENS>1?1:1.3; try{ localStorage.setItem('mvSens',SENS>1?'1':'0'); }catch(e){} setLb(); };
+$('#bCam').onclick=()=>{ CAMUP=!CAMUP; CAM.reset(); try{ localStorage.setItem('mvCam',CAMUP?'1':'0'); }catch(e){} setLb(); };
+$('#bRoom').onclick=()=>{ NARROW=!NARROW; try{ localStorage.setItem('mvRoom',NARROW?'1':'0'); }catch(e){} setLb(); };
 $('#bAuto').onclick=()=>{ AUTO=!AUTO; try{ localStorage.setItem('mvAuto',AUTO?'1':'0'); }catch(e){} setLb(); };
 $('#bSet').onclick=()=>$('#setp').classList.remove('hide'); $('#bSetX').onclick=()=>$('#setp').classList.add('hide');
 // 리모컨·키보드: 오른쪽 화살표 = 설명 넘기기 → 다음
