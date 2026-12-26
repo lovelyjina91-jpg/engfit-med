@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script id="engfit-leave">/* ENGFIT-LEAVE-TRACKER v1 (2026-12-26)
+<head><script id="engfit-leave">/* ENGFIT-LEAVE-TRACKER v2 (2026-12-26, 퀴즈도 10초 이상 이탈은 바로 전송)
  * 학생이 화면(탭·앱)을 벗어난 횟수와 시간을 기록해, 시트로 가는 결과의 "상세" 칸 맨 앞에 붙인다.
  * - 퀴즈 코드는 건드리지 않는다: Apps Script 주소로 가는 fetch만 가로채 detail에 한 줄을 끼워 넣는다.
  * - 새로고침·창 닫았다 다시 열기에도 기록이 이어진다 (localStorage, 주소별). 전송 후 삭제.
@@ -31,11 +31,12 @@
   var SUBMIT_URL = "https://" + SUBMIT_HOST + "-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
   function studySend(at, sec, note) {
     var title = (document.title || location.pathname).replace(/\s*[|·].*$/, "").trim();
+    var typed = ""; try { var ni = document.getElementById("name-input"); typed = ni && ni.value.trim(); } catch (e) {}
     var body = JSON.stringify({
       quizId: "study-leave", quizTitle: document.title || location.pathname,
-      student: title.split(/\s+/)[0] || "?", score: "", total: "", wrong: [],
+      student: typed || title.split(/\s+/)[0] || "?", score: "", total: "", wrong: [],
       durationSec: sec,
-      detail: [{ "이탈": note || dur(sec), "이탈기록": hm(at) + "~" + (note ? "" : hm(at + sec * 1000)), "페이지": location.pathname.split("/").pop() }]
+      detail: [{ "이탈": note || dur(sec), "이탈기록": hm(at) + "~" + (note ? "" : hm(at + sec * 1000)), "페이지": location.pathname.split("/").pop(), "종류": STUDY ? "학습" : "퀴즈(바로 기록)" }]
     });
     try { if (navigator.sendBeacon && navigator.sendBeacon(SUBMIT_URL, body)) return; } catch (e) {}
     try { origFetch && origFetch(SUBMIT_URL, { method: "POST", mode: "no-cors", body: body, keepalive: true }); } catch (e) {}
@@ -47,7 +48,8 @@
     var sec = (Date.now() - mem.awayAt) / 1000;
     if (sec >= MIN_SEC) {
       mem.log.push([mem.awayAt, Math.round(sec)]); toast();
-      if (STUDY && sec >= 10) studySend(mem.awayAt, Math.round(sec));
+      // 10초 이상이면 바로 한 줄 전송 (퀴즈도: 끝까지 안 풀어도 선생님이 볼 수 있게)
+      if (sec >= 10) studySend(mem.awayAt, Math.round(sec));
     }
     mem.awayAt = null; save();
     if (STUDY && mem.log.length > 50) mem.log = mem.log.slice(-50);
