@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script id="engfit-leave">/* ENGFIT-LEAVE-TRACKER v2 (2026-12-26, 퀴즈도 10초 이상 이탈은 바로 전송)
+<head><script id="engfit-leave">/* ENGFIT-LEAVE-TRACKER v3 (2026-12-26, 다른 영핏 페이지에 있던 시간은 이탈에서 뺌)
  * 학생이 화면(탭·앱)을 벗어난 횟수와 시간을 기록해, 시트로 가는 결과의 "상세" 칸 맨 앞에 붙인다.
  * - 퀴즈 코드는 건드리지 않는다: Apps Script 주소로 가는 fetch만 가로채 detail에 한 줄을 끼워 넣는다.
  * - 새로고침·창 닫았다 다시 열기에도 기록이 이어진다 (localStorage, 주소별). 전송 후 삭제.
@@ -29,29 +29,50 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", detect); else detect();
   var SUBMIT_URL = "https://" + SUBMIT_HOST + "-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
-  function studySend(at, sec, note) {
+  function studySend(at, sec, endAt, excl) {
     var title = (document.title || location.pathname).replace(/\s*[|·].*$/, "").trim();
     var typed = ""; try { var ni = document.getElementById("name-input"); typed = ni && ni.value.trim(); } catch (e) {}
+    var d = { "이탈": dur(sec), "이탈기록": hm(at) + "~" + hm(endAt), "페이지": location.pathname.split("/").pop(), "종류": STUDY ? "학습" : "퀴즈(바로 기록)" };
+    if (excl > 0) d["영핏 페이지 제외"] = dur(excl);
     var body = JSON.stringify({
       quizId: "study-leave", quizTitle: document.title || location.pathname,
       student: typed || title.split(/\s+/)[0] || "?", score: "", total: "", wrong: [],
-      durationSec: sec,
-      detail: [{ "이탈": note || dur(sec), "이탈기록": hm(at) + "~" + (note ? "" : hm(at + sec * 1000)), "페이지": location.pathname.split("/").pop(), "종류": STUDY ? "학습" : "퀴즈(바로 기록)" }]
+      durationSec: sec, detail: [d]
     });
     try { if (navigator.sendBeacon && navigator.sendBeacon(SUBMIT_URL, body)) return; } catch (e) {}
     try { origFetch && origFetch(SUBMIT_URL, { method: "POST", mode: "no-cors", body: body, keepalive: true }); } catch (e) {}
   }
 
-  function goAway() { if (mem.awayAt == null) { mem.awayAt = Date.now(); save(); } }
+  // 영핏 페이지들이 화면에 떠 있던 구간을 함께 적어 두는 공용 기록 (같은 주소 lovelyjina91-jpg.github.io 끼리 공유)
+  // → 허브에서 클리닉을 새 탭으로 열고 공부한 시간은 이탈이 아니다
+  var FG = "engfit-fglog", fgStart = null, me = location.pathname + "#" + Math.random().toString(36).slice(2, 7);
+  function fgWrite() {
+    if (fgStart == null) return;
+    try {
+      var now = Date.now(), a = JSON.parse(localStorage.getItem(FG) || "[]");
+      a = a.filter(function (e) { return !(e[0] === me && e[1] === fgStart) && now - e[2] < 12 * 3600e3; });
+      a.push([me, fgStart, now]); localStorage.setItem(FG, JSON.stringify(a.slice(-80)));
+    } catch (e) {}
+  }
+  function fgOn() { if (fgStart == null) { fgStart = Date.now(); fgWrite(); } }
+  function fgOff() { fgWrite(); fgStart = null; }
+  setInterval(fgWrite, 2000);
+  function otherOverlap(a, b) {
+    var t = 0;
+    try { JSON.parse(localStorage.getItem(FG) || "[]").forEach(function (e) { if (e[0] === me) return; var s = Math.max(a, e[1]), f = Math.min(b, e[2]); if (f > s) t += f - s; }); } catch (e) {}
+    return Math.min(t, b - a) / 1000;
+  }
+
+  function goAway() { fgOff(); if (mem.awayAt == null) { mem.awayAt = Date.now(); save(); } }
   function comeBack() {
-    if (mem.awayAt == null) return;
-    var sec = (Date.now() - mem.awayAt) / 1000;
-    if (sec >= MIN_SEC) {
-      mem.log.push([mem.awayAt, Math.round(sec)]); toast();
+    if (mem.awayAt == null) { fgOn(); return; }
+    var now = Date.now(), sec = (now - mem.awayAt) / 1000, excl = otherOverlap(mem.awayAt, now), real = sec - excl;
+    if (real >= MIN_SEC) {
+      mem.log.push([mem.awayAt, Math.round(real)]); toast();
       // 10초 이상이면 바로 한 줄 전송 (퀴즈도: 끝까지 안 풀어도 선생님이 볼 수 있게)
-      if (sec >= 10) studySend(mem.awayAt, Math.round(sec));
+      if (real >= 10) studySend(mem.awayAt, Math.round(real), now, Math.round(excl));
     }
-    mem.awayAt = null; save();
+    mem.awayAt = null; save(); fgOn();
     if (STUDY && mem.log.length > 50) mem.log = mem.log.slice(-50);
   }
   function summary() {
@@ -78,7 +99,7 @@
   if (mem.awayAt != null) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(comeBack, 0); });
     else setTimeout(comeBack, 0);
-  }
+  } else if (!document.hidden) fgOn();
 
   document.addEventListener("visibilitychange", function () { document.hidden ? goAway() : comeBack(); });
   window.addEventListener("pagehide", goAway);
