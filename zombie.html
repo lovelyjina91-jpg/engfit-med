@@ -84,7 +84,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
     
   </div>
   <div id="board" class="hide"></div>
-  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="move.html?v=6">🏃 무브 게임</a></div>
+  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="move.html?v=8">🏃 무브 게임</a></div>
   <div id="status">카메라를 켜는 중…</div>
 </div>
 <div id="setp" class="hide"><div>
@@ -96,7 +96,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 </div></div>
 <script type="module">
 import { makeFear, FEAR_NAMES } from "./move-fear.js?v=5";
-import { makeTwist } from "./move-twist.js?v=5";
+import { makeTwist } from "./move-twist.js?v=8";
 import { makeArt } from "./move-art.js?v=5";
 import { makeCam } from "./move-cam.js?v=6";
 import { makeHorror } from "./zombie-more.js?v=6";
@@ -756,11 +756,11 @@ $('#bBgm').onclick=e=>{ bgmOn=!bgmOn; e.target.textContent=bgmOn?'🎵 음악':'
 function layout(){ const r=ART.ratio(); if(cv.width!==Math.round(innerWidth*r)||cv.height!==Math.round(innerHeight*r)){ cv.width=Math.round(innerWidth*r); cv.height=Math.round(innerHeight*r); } cx.setTransform(r,0,0,r,0,0); }
 function loop(){ const t=now(), dt=Math.min(.1,t-last); last=t; cloudT+=dt; layout(); const d0=performance.now(); detect(d0); ART.guard(dt-(performance.now()-d0)/1000,dt); track(dt);
   cx.save(); if(shake>0){ shake-=dt; cx.translate((Math.random()-.5)*H()*.02,(Math.random()-.5)*H()*.02); }
-  if(curG){ curG.update(dt); } $('#bGo').classList.toggle('hide',!(RW.size&&curG&&curG!==REG&&!curG.isResult&&!started(curG))); if(curG){ TW.update(dt,curG,curG!==REG&&!curG.isResult&&curG.go>0&&now()-curG.go>3); if(curG===REG||curG.isResult) curG.draw(); else { TW.pre(); curG.draw(); TW.post(); } liveRank(); lvBadge(); if(curG.dur){ const left=Math.max(0,curG.dur-(t-gStart)); $('#timer').textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`+(curG.lv&&!curG.isResult?` · Lv ${curG.lv}`:''); if(left<=0) next(); } }
+  if(curG){ curG.update(dt); } $('#bGo').classList.toggle('hide',!(RW.size&&curG&&curG!==REG&&!curG.isResult&&!started(curG))); if(curG){ TW.update(dt,curG,curG!==REG&&!curG.isResult&&curG.go>0&&now()-curG.go>3); if(curG===REG||curG.isResult){ curG.draw(); liveRank(); } else { TW.pre(); curG.draw(); liveRank(); TW.post(); } lvBadge(); if(curG.dur){ const left=Math.max(0,curG.dur-(t-gStart)); $('#timer').textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`+(curG.lv&&!curG.isResult?` · Lv ${curG.lv}`:''); if(left<=0) next(); } }
   else { nightScene(); const m=Math.max(nP(),2); for(let j=0;j<m;j++){ const tr=T[j]; fitto(W()*(j+.5)/m,H()*.95,H()*.14,COLORS[j],{armL:tr.seen?tr.armL:undefined,armR:tr.seen?tr.armR:undefined,run:tr.seen?0:now()*6,dark:DARK[j]}); }
     if(!$('#menu').classList.contains('hide')&&$('#setp').classList.contains('hide')){ raiseT=raw.some(p=>poseOK(p,'up'))?raiseT+dt:0; if(raiseT>2){ raiseT=0; startCourse(); } } }
   if(curG&&curG!==REG&&!curG.isResult&&PL.length) PL.forEach((o,i)=>{ if(o.miss>1.5) txt('👀 '+nm(i)+' 친구, 처음 자리로 돌아와요',W()/2,topY(H()*.2,H()*.04)+H()*(.045+i*.06),H()*.04,'#fff',DARK[i]); });
-  stepParts(dt); stepPops(dt); cx.restore(); pip(); missHint(); requestAnimationFrame(loop); }
+  TW.pre(1); stepParts(dt); stepPops(dt); TW.end(); cx.restore(); pip(); missHint(); requestAnimationFrame(loop); }
 (async()=>{ if(!DEMO){ await startCam(); await initPose(); } else setStatus('데모 모드'); requestAnimationFrame(loop); })();
 window.__S=()=>({PL,T,curG,mode,REG,RW:RW.size,FEAR}); window.__G=G; window.__T=T; window.__start=k=>{ mode='single'; startGame(k); };
 </script>
