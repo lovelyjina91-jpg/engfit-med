@@ -58,10 +58,24 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 <div id="ctl" class="hide"><button id="bAgain" class="hide">🔁 한 판 더</button><button id="bGo" class="hide">⏩ 설명 넘기고 바로 시작</button><button id="bSkip">다음 ▶</button><button id="bMenu">처음 화면</button></div>
 <div id="menu">
   <h1>영핏 <em>무브</em> 게임 🏃</h1>
-  <div class="sub">전자칠판 앞에 서면 캐릭터가 내 몸을 따라 움직여요 · 최대 4명 · 게임 28가지</div>
+  <div class="sub">전자칠판 앞에 서면 캐릭터가 내 몸을 따라 움직여요 · 최대 4명 · 게임 40가지</div>
   <button class="big" id="bCourse">▶ 10분 코스 시작</button>
-  <div class="tabs" id="tabs"><button data-tab="n" class="on">🆕 특이한 새 게임 12</button><button data-tab="o">⭐ 원래 게임 16</button></div>
-  <div class="grid" id="gn">
+  <div class="tabs" id="tabs"><button data-tab="w" class="on">🌟 웹 게임을 몸으로 12</button><button data-tab="n">🆕 특이한 게임 12</button><button data-tab="o">⭐ 원래 게임 16</button></div>
+  <div class="grid" id="gw">
+    <button class="gb new" data-g="homer">⚾ 뻥! 홈런왕<small>공이 올 때 손을 옆으로 휙!</small></button>
+    <button class="gb new" data-g="hoop">🏀 쑥쑥 농구<small>앉아서 힘 모으고 일어나며 슛</small></button>
+    <button class="gb new" data-g="bowl">🎳 데굴데굴 볼링<small>손을 아래에서 위로 쑥 올려 굴리기</small></button>
+    <button class="gb new" data-g="kart">🚗 꼬불꼬불 운전대<small>두 손으로 운전대를 돌려 달리기</small></button>
+    <button class="gb new" data-g="snake">🐛 길쭉길쭉 지렁이<small>먹을수록 길어져요 · 고슴도치 조심</small></button>
+    <button class="gb new" data-g="hole">🕳 꿀꺽 블랙홀<small>작은 것부터 삼켜 커지기 · 영어</small></button>
+    <button class="gb new" data-g="land">🎨 알록달록 땅따먹기<small>큰 화면 하나를 다 같이 색칠</small></button>
+    <button class="gb new" data-g="keep">🎈 둥둥 풍선 지키기<small>톡톡 쳐서 안 떨어지게</small></button>
+    <button class="gb new" data-g="stack">📦 쾅쾅 높이쌓기<small>두 손을 내리찍어 상자 쌓기</small></button>
+    <button class="gb new" data-g="sub">🌊 꼬르륵 잠수함<small>앉은 만큼 깊이 내려가요</small></button>
+    <button class="gb new" data-g="abc">🔤 몸으로 알파벳<small>빠진 첫 글자를 몸으로 · 영어</small></button>
+    <button class="gb new" data-g="ox">⭕ 영어 O X<small>그림과 영어가 맞으면 O · 틀리면 X</small></button>
+  </div>
+  <div class="grid hide" id="gn">
     <button class="gb new" data-g="chick">🐥 통통 병아리 날기<small>두 팔을 파닥파닥 하면 날아올라요</small></button>
     <button class="gb new" data-g="cake">🥞 흔들흔들 팬케이크 탑<small>양팔 벌리고 기울기로 균형 잡기</small></button>
     <button class="gb new" data-g="maze">⚡ 찌릿찌릿 미로<small>손을 천천히! 길 밖은 찌릿</small></button>
@@ -100,7 +114,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
     <div class="pick" id="bpick">🖼 배경 <button data-b="auto">자동</button><button data-b="field">들판</button><button data-b="city">네온 도시</button><button data-b="space">우주</button><button data-b="sea">바닷속</button></div>
   </div>
   <div id="board" class="hide"></div>
-  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="zombie.html?v=8">🧟 좀비 게임</a></div>
+  <div class="row"><button id="bSet">⚙️ 카메라·이름 설정</button><button id="bFull">⛶ 전체 화면</button><button id="bSound">🔊 소리</button><button id="bBgm">🎵 음악</button><a class="alt" href="zombie.html?v=9">🧟 좀비 게임</a></div>
   <div id="status">카메라를 켜는 중…</div>
 </div>
 <div id="setp" class="hide"><div>
@@ -114,10 +128,11 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 </div></div>
 <script type="module">
 import { makeFear, FEAR_NAMES } from "./move-fear.js?v=5";
-import { makeTwist } from "./move-twist.js?v=8";
+import { makeTwist } from "./move-twist.js?v=9";
 import { makeArt } from "./move-art.js?v=5";
 import { makeCam } from "./move-cam.js?v=6";
 import { makeMore } from "./move-more.js?v=6";
+import { makeMore2 } from "./move-more2.js?v=9";
 const AUD = {"intro":"mv44308a93a5b1","start":"mv200fd741d1ab","stop":"mvbbe80549eaf5","st_up":"mv7dc2aa1f00d7","st_right":"mv18d6d20c44f4","st_left":"mv0b03cbbf1108","st_plane":"mv29668882a8f7","st_hands":"mv2e7ca3eea8ef","mg_rule":"mv33ce8cdb4df2","mg_song":"mv80c5863cac7d","mg_song2":"mv383c12efafe0","mg_caught":"mved9d48992fc5","mg_win":"mva4247c733c55","end":"mvf1f6078f93d8","rn_rule":"mvsq1215run01","rp_rule":"mvsq1215sqt01","jl_rule":"mv7b328b0f99c2","go2":"mv6b127501e7b0","ml_rule":"mvca714f0cf971","wl_rule":"mv91408aa81cf0","rh_rule":"mvb963d9a2b7f7","wl_pass":"mv5a6f7a510679","wl_fail":"mvaab167463044"};
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), cx = cv.getContext('2d'), vid = $('#vid');
@@ -161,7 +176,7 @@ const MEL=[76,79,81,79,76,74,76,0, 72,74,76,79,76,74,72,0, 76,79,81,84,81,79,76,
 let bgmStep=0, bgmTimer=null; const mf=n=>440*Math.pow(2,(n-69)/12);
 function bgmTick(){ if(!AC||!bgmOn||!soundOn) return; const n=MEL[bgmStep%32]; if(n) tone(mf(n),.16,'square',.13,0,bgmGain); if(bgmStep%4===0) tone(mf(BAS[(bgmStep/4)%8]),.3,'triangle',.24,0,bgmGain); if(bgmStep%2===0) tone(2000,.03,'square',.04,0,bgmGain); bgmStep++; }
 // 게임마다 다른 배경음악 (audio/fx/bgm-*.mp3, 끝과 처음이 이어지게 만든 반복 곡). 해바라기 얼음은 노래가 신호라서 배경음악 없음. 못 불러오면 예전 삐삐 음악.
-const BGM={lobby:'bgm-lobby',run:'bgm-run',slice:'bgm-slice',mole:'bgm-mole',rhythm:'bgm-rhythm',wall:'bgm-wall',rope:'bgm-squat',stretch:'bgm-calm',cool:'bgm-calm',freeze:null,pose:'bgm-wall',knee:'bgm-rhythm',balloon:'bgm-slice',word:'bgm-mole',boss:'bgm-rhythm',tug:'bgm-run',haunt:null,chick:'bgm-slice',cake:'bgm-calm',maze:'bgm-wall',wipe:'bgm-mole',fish:'bgm-calm',frog:'bgm-squat',spell:'bgm-wall',clap:'bgm-mole',memo:'bgm-rhythm',flam:'bgm-calm',yum:'bgm-slice',tele:'bgm-lobby'}, BGB={};
+const BGM={lobby:'bgm-lobby',run:'bgm-run',slice:'bgm-slice',mole:'bgm-mole',rhythm:'bgm-rhythm',wall:'bgm-wall',rope:'bgm-squat',stretch:'bgm-calm',cool:'bgm-calm',freeze:null,pose:'bgm-wall',knee:'bgm-rhythm',balloon:'bgm-slice',word:'bgm-mole',boss:'bgm-rhythm',tug:'bgm-run',haunt:null,chick:'bgm-slice',cake:'bgm-calm',maze:'bgm-wall',wipe:'bgm-mole',fish:'bgm-calm',frog:'bgm-squat',spell:'bgm-wall',clap:'bgm-mole',memo:'bgm-rhythm',flam:'bgm-calm',yum:'bgm-slice',tele:'bgm-lobby',homer:'bgm-run',hoop:'bgm-rhythm',bowl:'bgm-mole',kart:'bgm-run',snake:'bgm-slice',hole:'bgm-mole',land:'bgm-run',keep:'bgm-slice',stack:'bgm-rhythm',sub:'bgm-calm',abc:'bgm-wall',ox:'bgm-wall'}, BGB={};
 let bgmWant='lobby', bgmKey=null, bgmSrc=null, bgmT0=0;
 function setBgm(k){ bgmWant=k; bgm(); }
 async function bgm(){ const k=(AC&&bgmOn&&soundOn&&mode)?bgmWant:null; if(k===bgmKey) return; bgmKey=k; if(bgmSrc){ try{ bgmSrc.stop(); }catch(e){} bgmSrc=null; } clearInterval(bgmTimer); bgmTimer=null;
@@ -247,7 +262,7 @@ function track(dt){ for(let j=0;j<4;j++){ const p=raw[j], tr=T[j]; if(!SH(p)){ t
     else if(dy<SQ_UP){ tr.down=0; tr.squats++; tr.upT=now(); } else if(now()-tr.downT>6){ tr.base=sh.y; tr.baseN=ny; tr.down=0; } // 6초 넘게 '앉음'이면 자리를 옮긴 것으로 보고 기준 다시
     // 움직임 세기: 새 카메라 그림이 왔을 때만, '1초에 얼마나 움직였나'로 계산 (예전엔 컴퓨터가 빠르거나 느리면 같은 달리기도 다르게 나왔음)
     if(tr.fn!==FN){ const et=Math.max(.008,Math.min(.25,now()-(tr.et||0))), q=(1/30)/et, nf=q<1?Math.sqrt(q):q; tr.fn=FN; tr.et=now(); let e=0; if(tr.prev){ let c=0; [0,13,14,15,16,25,26,27,28].forEach(k=>{ if(p[k].v>.5){ e+=dist(PX(p[k]),tr.prev[k])/sw; c++; } }); e=c?e/c*7*nf:0; } tr.prev=p.map(PX); const a=1-Math.exp(-et/.116); tr.en+=(e-tr.en)*a; } // 보이는 관절만 평균 (발목까지)
-    const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x); const wL=wristAt(p,0), wR=wristAt(p,1); tr.armL=wL?ang(ls,wL):Math.PI*.6; tr.armR=wR?ang(rs,wR):Math.PI*.4;
+    const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x); const wL=wristAt(p,0), wR=wristAt(p,1); tr.armL=wL?ang(ls,wL):Math.PI*.6; tr.armR=wR?ang(rs,wR):Math.PI*.4; if(ls.x>rs.x) [tr.armL,tr.armR]=[wR?ang(rs,wR):Math.PI*.6,wL?ang(ls,wL):Math.PI*.4]; // 캐릭터 팔은 화면 왼쪽 팔·오른쪽 팔로 맞춤 (좌우 반전이 꺼져 있어도 팔이 거꾸로 접히지 않게)
     // 팔을 옆으로 쭉 뻗은 쪽 = 가고 싶은 길 (좁은 교실용: 몸은 제자리, 팔로만 좌우)
     const side=(s0,w0)=>{ if(!w0) return 0; const hx=w0.x-sh.x; return ((Math.abs(w0.x-s0.x)>.62*sw/SENS&&Math.abs(hx)>1.05*sw/Math.sqrt(SENS)&&Math.abs(w0.y-s0.y)<1.3*sw)||(NARROW&&Math.sign(w0.x-s0.x)===Math.sign(hx)&&Math.abs(w0.x-s0.x)>.4*sw&&Math.abs(hx)>.9*sw&&Math.abs(w0.y-s0.y)<.7*sw))?Math.sign(hx):0; };
     const a=side(ls,wL)+side(rs,wR), pr=a>0?1:a<0?-1:0; if(pr!==tr.ptR){ tr.ptR=pr; tr.ptT=now(); } if(now()-tr.ptT>.07) tr.pt=pr; if(tr.pt==null) tr.pt=0;
@@ -362,7 +377,7 @@ const ART=makeArt({cx,W,H,now,txt,level:()=>FEAR.level});
 let cloudT=0;
 // ---------- 배경: 들판 · 네온 도시 · 우주 · 바닷속 (자동이면 게임마다 다르게) ----------
 // 무거운 그림은 한 번만 그려서 저장해 두고(BGC) 다시 써요 → 카메라 인식이 느려지지 않게
-const THEMES=['auto','field','city','space','sea'], AUTO_TH={ lobby:'city', stretch:'field', run:'city', slice:'field', rope:'field', freeze:'field', mole:'field', wall:'space', rhythm:'city', pose:'space', knee:'city', balloon:'sea', cool:'sea', word:'space', boss:'city', tug:'field', chick:'field', cake:'field', maze:'space', wipe:'field', fish:'field', frog:'field', spell:'space', clap:'field', memo:'city', flam:'field', yum:'field', tele:'space' };
+const THEMES=['auto','field','city','space','sea'], AUTO_TH={ lobby:'city', stretch:'field', run:'city', slice:'field', rope:'field', freeze:'field', mole:'field', wall:'space', rhythm:'city', pose:'space', knee:'city', balloon:'sea', cool:'sea', word:'space', boss:'city', tug:'field', chick:'field', cake:'field', maze:'space', wipe:'field', fish:'field', frog:'field', spell:'space', clap:'field', memo:'city', flam:'field', yum:'field', tele:'space', homer:'field', hoop:'city', bowl:'city', kart:'field', snake:'field', hole:'field', land:'field', keep:'field', stack:'city', sub:'sea', abc:'space', ox:'field' };
 let BGSEL=(()=>{ try{ const v=localStorage.getItem('mvBg'); return THEMES.includes(v)?v:'auto'; }catch(e){ return 'auto'; } })();
 const TH=()=>BGSEL!=='auto'?BGSEL:AUTO_TH[(mode&&curG&&curG!==REG&&curG===G[curKey])?curKey:'lobby']||'field';
 const GRT={ city:'#2a1b52', space:'#454763', sea:'#caa86b' }, RDT={ city:['#1c1440','#ff4fd8'], space:['#6b6f94','#8f94bd'], sea:['#e8cf97','#d6b574'] };
@@ -897,8 +912,9 @@ function drawResult(g,sc,rk,n,rec){ sky(0,0,W(),H(),'#4dabf7','#d0ebff'); cx.fil
   if(mode==='course'&&n>1) txt('이번 코스 점수  '+CP.slice(0,n).map((v,j)=>`${nm(j)} ${v}`).join(' · '),W()/2,belowY(H()*.93),H()*.035);
   else txt(mode==='single'?'🔁 한 판 더  ·  다음 ▶ 누르면 처음 화면':'다음 ▶ 누르면 다음 게임',W()/2,belowY(H()*.93),H()*.03); }
 // ---------- 특이한 새 게임 12가지 (move-more.js) ----------
-Object.assign(G,makeMore({cx,gain:()=>2.1/CAM.reach(),W,H,now,T,pan,nP,myHands,clipPan,divide,scoreBox,laneY,topY,pipBot,txt,fitTxt,rr,fitto,burst,popup,sfx,speak,speakEn,wait,play,howTo,countdown,lvl,LVF,sky,hills,GR,nm,COLORS,DARK,recal,poseOK,vis,SH,PX,dist,shuf,wordList,
-  get raw(){ return raw; }, get curG(){ return curG; }, get SENS(){ return SENS; }, get DIFF(){ return DIFF; }, more:()=>MYW.trim()?[]:WORDS[Math.max(0,DIFF-1)].concat(WORDS[DIFF])}));
+const LEND={cx,gain:()=>2.1/CAM.reach(),W,H,now,T,pan,nP,myHands,clipPan,divide,scoreBox,laneY,topY,pipBot,txt,fitTxt,rr,fitto,burst,popup,sfx,speak,speakEn,wait,play,howTo,countdown,lvl,LVF,sky,hills,GR,nm,COLORS,DARK,recal,poseOK,vis,SH,PX,dist,shuf,wordList,
+  get raw(){ return raw; }, get curG(){ return curG; }, get SENS(){ return SENS; }, get DIFF(){ return DIFF; }, more:()=>MYW.trim()?[]:WORDS[Math.max(0,DIFF-1)].concat(WORDS[DIFF])};
+Object.assign(G,makeMore(LEND),makeMore2(LEND)); // 웹 게임을 몸으로 12가지 (move-more2.js)
 // ---------- 진행 ----------
 const COURSE=['stretch','run','word','boss','slice','tug','freeze','cool'];
 const CFG={ end:'🎉 몸풀기 끝! 수업하러 가요', champ:'오늘의 무브 챔피언', intro:()=>say('intro'), endVoice:()=>play('end') };
@@ -931,7 +947,7 @@ const pickSet=(id,at,get,set)=>{ const bs=[...document.querySelectorAll(id+' but
 pickSet('#dpick','d',()=>DIFF,v=>{ DIFF=+v; try{ localStorage.setItem('mvDiff',v); }catch(e){} });
 pickSet('#bpick','b',()=>BGSEL,v=>{ BGSEL=v; try{ localStorage.setItem('mvBg',v); }catch(e){} });
 // 게임 고르기: 새 게임 / 원래 게임
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ unlock(); document.querySelectorAll('#tabs button').forEach(q=>q.classList.toggle('on',q===b)); $('#gn').classList.toggle('hide',b.dataset.tab!=='n'); $('#go').classList.toggle('hide',b.dataset.tab!=='o'); sfx.tick(); });
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{ unlock(); document.querySelectorAll('#tabs button').forEach(q=>q.classList.toggle('on',q===b)); $('#gw').classList.toggle('hide',b.dataset.tab!=='w'); $('#gn').classList.toggle('hide',b.dataset.tab!=='n'); $('#go').classList.toggle('hide',b.dataset.tab!=='o'); sfx.tick(); });
 const wInfo=()=>{ const n=parseWords($('#wtext').value).length; $('#winfo').textContent=!$('#wtext').value.trim()?'지금: 기본 단어':n>=4?`지금: 직접 넣은 단어 ${n}개`:`${n}개 읽었어요 · 4개부터 쓸 수 있어요`; };
 $('#wtext').value=MYW; wInfo(); $('#wtext').oninput=()=>{ MYW=$('#wtext').value; try{ localStorage.setItem('mvWords',MYW); }catch(e){} wInfo(); };
 pickSet('#fpick','f',()=>FEAR.level,v=>{ FEAR.level=+v; });
